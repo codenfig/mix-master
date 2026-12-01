@@ -140,21 +140,22 @@ export default function AudioMastering() {
     <div className="master-grid">
       <section className="master-panel master-workspace">
         
-        <input className="hidden" ref={picker} type="file" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
+        <input className="hidden" ref={picker} type="file" disabled={busy} accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
           onChange={e => { select(e.target.files?.[0]); e.target.value = '' }}/>
-        <div className={"master-drop" + (dragActive ? " is-dragging" : "")} role="button" aria-label="Choose an audio file to master" tabIndex={0} aria-disabled={busy} onClick={() => !busy && picker.current?.click()}
-          onKeyDown={e => { if (!busy && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); picker.current?.click() } }}
+        <button type="button" className={"master-drop" + (dragActive ? " is-dragging" : "")}
+          aria-label={file ? "Replace the audio track" : "Browse files to upload a track"}
+          disabled={busy} onClick={() => picker.current?.click()}
           onDragEnter={e => { e.preventDefault(); if (!busy) setDragActive(true) }}
           onDragLeave={e => { e.preventDefault(); setDragActive(false) }}
-          onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); setDragActive(false); select(e.dataTransfer.files[0]) }}>
+          onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); setDragActive(false); if (!busy) select(e.dataTransfer.files[0]) }}>
           <span className="master-drop-icon"><UploadCloud size={20} aria-hidden="true"/></span>
-          <div className="master-drop-copy">
+          <span className="master-drop-copy">
             <strong>{dragActive ? 'Release to upload' : 'Upload a track'}</strong>
-            <span>Drag and drop or <b>browse files</b></span>
             <small>MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</small>
-          </div>
-        </div>
-        {file && <div className="master-selected"><FileAudio size={20}/><div><strong>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
+          </span>
+          <span className="master-browse">{file ? 'Replace file' : 'Browse files'}</span>
+        </button>
+        {file && <div className="master-selected"><FileAudio size={18} aria-hidden="true"/><div><strong title={file.name}>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
           <button type="button" disabled={busy} onClick={() => { setFile(null); invalidateOutput() }} aria-label="Remove song"><X size={17}/></button></div>}
 
         <div className="master-subsection-head"><div><h4 className="master-label">Choose your signature</h4></div><Sparkles size={19}/></div>
