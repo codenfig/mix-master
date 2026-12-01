@@ -142,19 +142,20 @@ export default function AudioMastering() {
         
         <input className="hidden" ref={picker} type="file" disabled={busy} accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
           onChange={e => { select(e.target.files?.[0]); e.target.value = '' }}/>
-        <button type="button" className={"master-drop" + (dragActive ? " is-dragging" : "")}
-          aria-label={file ? "Replace the audio track" : "Browse files to upload a track"}
-          disabled={busy} onClick={() => picker.current?.click()}
+        <div className={"master-drop" + (dragActive ? " is-dragging" : "")}
           onDragEnter={e => { e.preventDefault(); if (!busy) setDragActive(true) }}
           onDragLeave={e => { e.preventDefault(); setDragActive(false) }}
           onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); setDragActive(false); if (!busy) select(e.dataTransfer.files[0]) }}>
           <span className="master-drop-icon"><UploadCloud size={20} aria-hidden="true"/></span>
           <span className="master-drop-copy">
             <strong>{dragActive ? 'Release to upload' : 'Upload a track'}</strong>
-            <small>MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</small>
+            <small id="master-file-formats">MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</small>
           </span>
-          <span className="master-browse">{file ? 'Replace file' : 'Browse files'}</span>
-        </button>
+          <button type="button" className="master-browse" disabled={busy}
+            aria-describedby="master-file-formats" onClick={() => picker.current?.click()}>
+            {file ? 'Replace file' : 'Browse files'}
+          </button>
+        </div>
         {file && <div className="master-selected"><FileAudio size={18} aria-hidden="true"/><div><strong title={file.name}>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
           <button type="button" disabled={busy} onClick={() => { setFile(null); invalidateOutput() }} aria-label="Remove song"><X size={17}/></button></div>}
 
