@@ -140,7 +140,6 @@ export default function AudioMastering() {
     <div className="master-grid">
       <section className="master-panel master-workspace">
         
-        <div className="master-panel-title"><span className="master-title-icon"><UploadCloud size={20}/></span><div><h3>Start with your sound</h3></div></div>
         <input className="hidden" ref={picker} type="file" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
           onChange={e => { select(e.target.files?.[0]); e.target.value = '' }}/>
         <div className={"master-drop" + (dragActive ? " is-dragging" : "")} role="button" aria-label="Choose an audio file to master" tabIndex={0} aria-disabled={busy} onClick={() => !busy && picker.current?.click()}
@@ -148,8 +147,12 @@ export default function AudioMastering() {
           onDragEnter={e => { e.preventDefault(); if (!busy) setDragActive(true) }}
           onDragLeave={e => { e.preventDefault(); setDragActive(false) }}
           onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); setDragActive(false); select(e.dataTransfer.files[0]) }}>
-          <span className="master-drop-icon"><UploadCloud size={27}/></span><strong>{dragActive ? 'Release to import your track' : 'Drop your track into the studio'}</strong>
-          <span>Drag & drop or <b>browse files</b> to get started</span><small>MP3 · WAV · FLAC · M4A · OGG · AAC &nbsp; / &nbsp; MAX 200 MiB</small>
+          <span className="master-drop-icon"><UploadCloud size={20} aria-hidden="true"/></span>
+          <div className="master-drop-copy">
+            <strong>{dragActive ? 'Release to upload' : 'Upload a track'}</strong>
+            <span>Drag and drop or <b>browse files</b></span>
+            <small>MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</small>
+          </div>
         </div>
         {file && <div className="master-selected"><FileAudio size={20}/><div><strong>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
           <button type="button" disabled={busy} onClick={() => { setFile(null); invalidateOutput() }} aria-label="Remove song"><X size={17}/></button></div>}

@@ -71,9 +71,10 @@
 #root .master-studio .master-title-icon{width:42px;height:42px;border:1px solid #276076;border-radius:13px;display:grid;place-items:center;background:#103549;color:#73efe9;flex-shrink:0}
 #root .master-studio .master-panel-title h3{font:700 20px 'Space Grotesk',sans-serif;color:#f3fcff;letter-spacing:-.45px}
 #root .master-studio .master-panel-title p{color:#9dbac9;font-size:12px;line-height:1.5}
-#root .master-studio .master-drop{min-height:220px;gap:10px;border:1.5px dashed #35677b!important;border-radius:17px;background:radial-gradient(ellipse at 50% 0,#1b4b5a55,transparent 70%),#081d2b!important;transition:border-color .2s,background .2s,transform .2s}
+#root .master-studio .master-drop{display:grid;grid-template-columns:auto minmax(0,1fr);width:min(100%, 400px);min-height:82px;box-sizing:border-box;gap:10px;margin-top:0;padding:9px 12px;text-align:left;border:1.5px dashed #35677b!important;border-radius:17px;background:radial-gradient(ellipse at 50% 0,#1b4b5a55,transparent 70%),#081d2b!important;transition:border-color .2s,background .2s,transform .2s}
 #root .master-studio .master-drop:hover,#root .master-studio .master-drop.is-dragging,#root .master-studio .master-drop:focus-visible{border-color:#7af4e8!important;background:#0c3041!important;outline:2px solid #66e9e444;outline-offset:2px}
-#root .master-studio .master-drop-icon{width:60px;height:60px;display:grid;place-items:center;border:1px solid #3c7689;border-radius:18px;background:#12384a;color:#79f3eb;margin-bottom:5px}
+#root .master-studio .master-drop-icon{width:36px;height:36px;display:grid;place-items:center;border:1px solid #3c7689;border-radius:18px;background:#12384a;color:#79f3eb;margin-bottom:0}
+#root .master-studio .master-drop-copy{display:grid;gap:2px;min-width:0}
 #root .master-studio .master-drop strong{font-size:15px;color:#f1fbff}
 #root .master-studio .master-drop span:not(.master-drop-icon){color:#a7c5d1;font-size:12px}
 #root .master-studio .master-drop b{color:#7ff5ed;text-decoration:underline;text-underline-offset:3px}
