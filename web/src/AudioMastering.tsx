@@ -55,6 +55,9 @@ export default function AudioMastering() {
   const [busy, setBusy] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState('')
+  const [coverTitle, setCoverTitle] = useState('')
+  const [cover, setCover] = useState<string | null>(null)
+  const [coverMessage, setCoverMessage] = useState('')
   const [output, setOutput] = useState<string | null>(null)
   const [completedFormat, setCompletedFormat] = useState<ExportFormat>('wav')
   const [comparison, setComparison] = useState<Comparison | null>(null)
@@ -69,7 +72,7 @@ export default function AudioMastering() {
     return () => window.clearInterval(timer)
   }, [busy])
 
-  function invalidateOutput() { setOutput(null); setComparison(null) }
+  function invalidateOutput() { setOutput(null); setComparison(null); setCover(null); setCoverMessage('') }
   function choosePreset(next: Preset) {
     if (next === preset) return
     setPreset(next)
@@ -113,6 +116,7 @@ export default function AudioMastering() {
       data.append('sample_rate', String(sampleRate))
       data.append('limiter', String(limiter))
       data.append('output_format', exportFormat)
+      if (coverTitle.trim()) data.append('cover_title', coverTitle.trim())
       const response = await fetch('/api/mastering/jobs', { method: 'POST', body: data, signal: controller.signal })
       if (!response.ok) {
         let detail = 'Unable to start mastering.'
@@ -128,12 +132,14 @@ export default function AudioMastering() {
         })
         const statusResponse = await fetch('/api/mastering/jobs/' + created.id, { signal: controller.signal })
         if (!statusResponse.ok) throw new Error('Unable to check mastering status.')
-        const status: { status: string; error?: string; measurements?: Comparison | null; output_format?: ExportFormat } = await statusResponse.json()
+        const status: { status: string; error?: string; measurements?: Comparison | null; output_format?: ExportFormat; cover_ready?: boolean; cover_message?: string | null } = await statusResponse.json()
         if (status.status === 'failed') throw new Error(status.error || 'Mastering failed.')
         if (status.status === 'complete') {
           setComparison(status.measurements || null)
           setCompletedFormat(status.output_format || exportFormat)
           setOutput('/api/mastering/jobs/' + created.id + '/download')
+          setCover(status.cover_ready ? '/api/mastering/jobs/' + created.id + '/cover' : null)
+          setCoverMessage(status.cover_message || '')
           break
         }
       }
@@ -221,6 +227,10 @@ export default function AudioMastering() {
         </details>
 
         <div className="master-export-options">
+          <label className="master-select-field"><span>Ditto cover title (optional)</span>
+            <input type="text" value={coverTitle} maxLength={120} disabled={busy}
+              placeholder="Exact release title" onChange={e => { setCoverTitle(e.target.value); invalidateOutput() }}/>
+          </label>
           <label className="master-select-field"><span>Export sample rate</span>
             <select disabled={busy} value={sampleRate} onChange={e => { setSampleRate(Number(e.target.value)); invalidateOutput() }}>
               <option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option>
@@ -258,6 +268,11 @@ export default function AudioMastering() {
         {output ? <div className="master-player master-ready"><div className="master-player-heading"><span className="master-player-letter is-mastered">B</span><div><strong>Final master</strong><small>Processing complete · {completedFormat.toUpperCase()} export</small></div><Check size={18}/></div>
           <audio controls src={output} aria-label="Mastered song preview"/>
           <a className="master-action" href={output} download><Download size={18}/> Download {completedFormat.toUpperCase()}</a>
+          {cover && <figure>
+            <img src={cover} width={240} height={240} style={{maxWidth:'100%',height:'auto'}} alt={`Cover for ${coverTitle.trim()}`}/>
+            <figcaption><a className="master-action" href={cover} download="Ditto_Cover.jpg"><Download size={18}/> Download Ditto cover</a></figcaption>
+          </figure>}
+          {coverMessage && <p role="status">{coverMessage}</p>}
         </div> : <div className="master-placeholder"><h3>Your next sound starts here</h3><p>Import a track, choose your signature and hit Create My Master. Your finished audio will appear here.</p></div>}
       </section>
     </div>

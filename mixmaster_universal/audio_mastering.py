@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from time import time
 from uuid import uuid4
+from typing import Annotated
 import math
 import json
 import re
@@ -14,6 +15,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from generated_storage import save_generated
+from mix_cover import generate_cover
 
 router = APIRouter()
 ALLOWED = {".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"}
@@ -130,7 +132,22 @@ def _run(job_id):
         after = _measure(output)
         mime = {"wav": "audio/wav", "mp3": "audio/mpeg", "flac": "audio/flac"}[output_format]
         save_generated(output, "audio_mastering", job["filename"] + "_mastered." + output_format, mime)
+        cover = None
+        cover_message = None
+        if job["cover_title"]:
+            try:
+                image, cover_message = generate_cover({
+                    "title": job["cover_title"], "tracks": [{"title": job["cover_title"]}],
+                })
+                if image:
+                    path = output.with_name("cover.jpg")
+                    path.write_bytes(image)
+                    cover = path
+            except Exception:
+                cover_message = "Cover generation failed. Your mastered audio is available."
         with _lock:
+            job["cover"] = cover
+            job["cover_message"] = cover_message
             job["measurements"] = {"before": before, "after": after}
             job["output"] = output
             job["status"] = "complete"
@@ -152,7 +169,7 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
                          compression_style: str = Form("gentle"),
                          limiter: bool = Form(False), output_format: str = Form("wav"),
                          deess: int = Form(0), lowpass_hz: int = Form(0),
-                         sample_rate: int = Form(44100)):
+                         sample_rate: int = Form(44100), cover_title: Annotated[str, Form(max_length=120)] = ''):
     _prune()
     filename = Path(song.filename or "song").name
     ext = Path(filename).suffix.lower()
@@ -201,7 +218,8 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
                              "stereo_width": stereo_width, "highpass_hz": highpass_hz,
                              "compression_style": compression_style,
                              "limiter": limiter, "output_format": output_format,
-                             "deess": deess, "lowpass_hz": lowpass_hz, "sample_rate": sample_rate}
+                             "deess": deess, "lowpass_hz": lowpass_hz, "sample_rate": sample_rate, "cover_title": cover_title.strip(),
+                             "cover": None, "cover_message": None}
         _executor.submit(_run, job_id)
         return {"id": job_id, "status": "queued"}
     except Exception:
@@ -218,7 +236,8 @@ def mastering_status(job_id: str):
             raise HTTPException(404, "Job not found or expired.")
         return {"id": job_id, "status": job["status"], "error": job["error"],
                 "measurements": job["measurements"],
-                "output_format": job["output_format"], "sample_rate": job["sample_rate"]}
+                "output_format": job["output_format"], "sample_rate": job["sample_rate"],
+                "cover_ready": job["cover"] is not None, "cover_message": job["cover_message"]}
 
 
 @router.get("/api/mastering/jobs/{job_id}/download")
@@ -233,3 +252,15 @@ def mastering_download(job_id: str):
         filename = job["filename"] + "_mastered." + output_format
     mime = {"wav": "audio/wav", "mp3": "audio/mpeg", "flac": "audio/flac"}[output_format]
     return FileResponse(path, media_type=mime, filename=filename)
+
+
+@router.get("/api/mastering/jobs/{job_id}/cover")
+def mastering_cover(job_id: str):
+    _prune()
+    with _lock:
+        job = _jobs.get(job_id)
+        if job is None or job["cover"] is None:
+            raise HTTPException(404, "Cover is not available.")
+        path = job["cover"]
+    return FileResponse(path, media_type="image/jpeg", filename="Ditto_Cover.jpg",
+                        content_disposition_type="inline")

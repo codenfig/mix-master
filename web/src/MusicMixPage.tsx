@@ -4,7 +4,7 @@ import './styles/music-mix.css'
 
 type Track = { name?: string; title?: string; bpm: number; key: string; energy: number; duration: number }
 type Analysis = { tracks: Track[]; order_indices: number[]; progression: string }
-type MixContext = { title: string; cover_message: string | null; tracks: Track[] }
+type MixContext = { title: string; tracks: Track[] }
 type Mode = 'build-up' | 'cool-down' | 'balanced' | 'wave'
 const modes: { id: Mode; label: string; description: string; icon: string }[] = [
   { id: 'build-up', label: 'Build Up', description: 'Calm → energetic', icon: '▂▄▆█' },
@@ -26,7 +26,6 @@ export default function MusicMixPage() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [audio, setAudio] = useState<string | null>(null)
   const [title, setTitle] = useState('')
-  const [cover, setCover] = useState<string | null>(null)
   const [context, setContext] = useState<MixContext | null>(null)
   const [busy, setBusy] = useState<'analyze' | 'render' | null>(null)
   const [error, setError] = useState('')
@@ -37,9 +36,8 @@ export default function MusicMixPage() {
   useEffect(() => () => { controller.current?.abort() }, [])
   useEffect(() => () => { if (audio) URL.revokeObjectURL(audio) }, [audio])
 
-  useEffect(() => () => { if (cover) URL.revokeObjectURL(cover) }, [cover])
 
-  function reset() { setPanel('setup'); setAnalysis(null); setAudio(null); setCover(null); setContext(null); setError('') }
+  function reset() { setPanel('setup'); setAnalysis(null); setAudio(null); setContext(null); setError('') }
   function addFiles(incoming: File[]) {
     setFiles(incoming)
     reset()
@@ -61,7 +59,7 @@ export default function MusicMixPage() {
       const body = payload()
       if (action === 'render') {
         body.append('title', title.trim() || 'Music Mix')
-        body.append('with_cover', 'true')
+        body.append('with_tracklist', 'true')
       }
       const response = await fetch('/api/music-mix/' + action, { method: 'POST', body, signal: abort.signal })
       if (!response.ok) {
@@ -81,13 +79,11 @@ export default function MusicMixPage() {
       else {
         const result = await response.formData()
         const mix = result.get('audio')
-        const image = result.get('cover')
         const metadata = result.get('context')
         if (!(mix instanceof Blob) || typeof metadata !== 'string') throw new Error('The server did not return a complete mix')
         setContext(JSON.parse(metadata) as MixContext)
         setAudio(URL.createObjectURL(mix))
         setPanel('result')
-        setCover(image instanceof Blob ? URL.createObjectURL(image) : null)
       }
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError'))
@@ -137,7 +133,7 @@ export default function MusicMixPage() {
       <section className="music-mix-controls">
         <label htmlFor="music-mix-title">Mix title</label>
         <input id="music-mix-title" type="text" maxLength={120} value={title} disabled={!!busy}
-          placeholder="Music Mix" onChange={e => {setTitle(e.target.value);setAudio(null);setCover(null);setContext(null)}}/>
+          placeholder="Music Mix" onChange={e => {setTitle(e.target.value);setAudio(null);setContext(null)}}/>
         <h3>Energy Progression</h3>
         <div className="music-mix-modes">{modes.map(option=><button key={option.id}
           className={'music-mix-mode'+(mode===option.id?' selected':'')}
@@ -169,7 +165,7 @@ export default function MusicMixPage() {
       <div className="music-mix-processing-copy">
         <span className="music-mix-processing-eyebrow"><span className="music-mix-processing-dot"/> {busy==='analyze'?'ANALYSIS IN PROGRESS':'MIX CREATION IN PROGRESS'}</span>
         <h3>{busy==='analyze'?'Analyzing songs…':'Blending your music into one journey…'}</h3>
-        <p>{busy==='analyze'?'Analyzing '+files.length+' uploaded songs and finding the best '+modes.find(m=>m.id===mode)?.label+' order.':'Combining '+files.length+' full songs with '+transition+'-second crossfades and creating cover art.'}</p>
+        <p>{busy==='analyze'?'Analyzing '+files.length+' uploaded songs and finding the best '+modes.find(m=>m.id===mode)?.label+' order.':'Combining '+files.length+' full songs with '+transition+'-second crossfades.'}</p>
         <div className="music-mix-processing-indeterminate" aria-label="Processing; exact progress unavailable"><span/></div>
         <small>Processing time depends on file size and song length. The bar shows activity, not a measured percentage.</small>\n        <div className="music-mix-processing-stages"><div><FileAudio size={20}/><span>Reading audio</span></div><ArrowRight size={15}/><div className="is-current"><Activity size={20}/><span>Analyzing energy</span></div><ArrowRight size={15}/><div><ListMusic size={20}/><span>Arranging songs</span></div><ArrowRight size={15}/><div><Check size={20}/><span>Finalizing order</span></div></div>\n        <button className="music-mix-processing-cancel" onClick={()=>controller.current?.abort()}>Cancel processing</button>
       </div>
@@ -221,10 +217,6 @@ export default function MusicMixPage() {
     {error && <p className="music-mix-error" role="alert">{error}</p>}
     {audio && panel === 'result' && <section className="music-mix-result"><h3><Check size={20}/> Your Music Mix is ready</h3>
       <audio controls src={audio}/><a className="music-mix-download" href={audio} download="Music_Mix.mp3"><Download size={18}/> Download Music Mix MP3</a>
-      {cover && <figure><img src={cover} width={320} height={320} style={{maxWidth:'100%',height:'auto'}} alt={`Cover for ${context?.title || 'Music Mix'}`}/>
-        <figcaption><a className="music-mix-download" href={cover} download="Music_Mix.jpg"><Download size={18}/> Download Ditto cover</a></figcaption></figure>}
-      {cover && <p>3000 × 3000 JPEG. Use the same title in Ditto and review the artwork before uploading.</p>}
-      {context?.cover_message && <p role="status">{context.cover_message}</p>}
       {context && <details><summary>Final tracklist ({context.tracks.length} songs)</summary>
         <ol>{context.tracks.map((track, index) => <li key={index}>{(track.title || track.name || 'Untitled track')} · {Math.round(track.bpm)} BPM · {time(track.duration)}</li>)}</ol>
       </details>}

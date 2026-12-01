@@ -53,8 +53,6 @@ npm run build
 
 This repository is a development MVP. Production authentication, quotas, model deployment and backup/restore procedures require additional hardening. Only process audio you have permission to use.
 
-## Music Mix cover art
+## Audio Mastering cover art
 
-Set `OPENAI_API_KEY` in the backend environment. In Music Mix, enter a title, add songs, and choose **Create Music Mix**. When audio rendering succeeds, MixMaster requests one cover based on the final playback order, including every track's filename, BPM, key, energy and duration, the energy progression, and the crossfade. These metadata and the mix title are sent to the OpenAI image API. Audio and lyrics are not sent. Image generation incurs API usage charges.
-
-The result shows the final tracklist and provides the MP3 and, when available, a 3000 × 3000 JPEG. MixMaster adds the exact mix title itself and exports an RGB JPEG with an sRGB profile, 300 DPI and a 10 MB size cap. If OpenAI is unavailable, MixMaster draws local artwork using the playback order, duration and energy of every track. Review the result and match the title to the Ditto release before uploading. Existing API clients can omit the `with_cover` render form field to receive the original MP3 response.
+Enter the optional **Ditto cover title** before mastering to generate a 3000 × 3000 sRGB JPEG alongside the mastered audio. Set `OPENAI_API_KEY` for image generation or use the local fallback. Only title metadata is sent to the image API. Music Mix exports audio and shows the final tracklist.
