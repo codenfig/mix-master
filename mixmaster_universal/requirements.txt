@@ -10,3 +10,5 @@ soundfile>=0.12
 numba==0.61.2
 llvmlite==0.44.0
 
+openai>=1.76,<3
+Pillow>=11,<13

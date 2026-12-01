@@ -1,15 +1,17 @@
 """Energy-based Music Mix API, independent of the DJ mixing workflow."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
 import shutil
 import tempfile
 import uuid
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
 from engine import render
+from mix_cover import generate_cover
 
 router = APIRouter(prefix="/api/music-mix", tags=["Music Mix"])
 MODES = {"build-up", "cool-down", "balanced", "wave"}
@@ -63,20 +65,55 @@ def analyze_music_mix(songs: list[UploadFile] = File(...), progression: str = Fo
                 "order_indices": indices, "progression": progression}
 
 
+def mix_result(audio, context, cover):
+    boundary = uuid.uuid4().hex
+
+    def parts():
+        yield f'--{boundary}\r\nContent-Disposition: form-data; name="context"\r\n\r\n'.encode()
+        yield json.dumps(context, ensure_ascii=False, allow_nan=False).encode()
+        yield (f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="audio"; filename="Music_Mix.mp3"\r\n'
+               'Content-Type: audio/mpeg\r\n\r\n').encode()
+        with audio.open("rb") as stream:
+            yield from iter(lambda: stream.read(1024 * 1024), b"")
+        if cover is not None:
+            yield (f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="cover"; filename="Music_Mix.jpg"\r\n'
+                   'Content-Type: image/jpeg\r\n\r\n').encode()
+            yield cover
+        yield f'\r\n--{boundary}--\r\n'.encode()
+
+    return StreamingResponse(parts(), media_type=f"multipart/form-data; boundary={boundary}",
+                             background=BackgroundTask(audio.unlink, missing_ok=True))
+
+
 @router.post("/render")
-def render_music_mix(songs: list[UploadFile] = File(...), progression: str = Form("build-up"), transition: int = Form(8)):
+def render_music_mix(songs: list[UploadFile] = File(...), progression: str = Form("build-up"),
+                     transition: int = Form(8), with_cover: bool = Form(False),
+                     title: str = Form("Music Mix", max_length=120)):
     with TemporaryDirectory(prefix="music_mix_") as temp:
         analysis, indices = prepare(songs, progression, transition, Path(temp))
         output = Path(temp) / "Music_Mix.mp3"
+        ordered = [analysis[i] for i in indices]
         try:
             # Music Mix preserves full songs and uses straightforward crossfades;
             # no beatmatching, phase alignment, kick overlays, or DJ optimization.
-            render([analysis[i] for i in indices], output, transition=transition,
+            render(ordered, output, transition=transition,
                    beatmatch=False, optimize=False, mastering="balanced")
         except Exception as exc:
             raise HTTPException(422, "Music Mix rendering failed; check track lengths and FFmpeg.") from exc
+        if with_cover:
+            context = {
+                "title": title.strip() or "Music Mix", "progression": progression,
+                "crossfade_seconds": transition,
+                "tracks": [
+                    {key: track.get(key) for key in ("name", "bpm", "key", "energy", "duration")}
+                    for track in ordered
+                ],
+            }
+            cover, context["cover_message"] = generate_cover(context)
         saved = Path(tempfile.gettempdir()) / ("music_mix_" + uuid.uuid4().hex + ".mp3")
         shutil.copyfile(output, saved)
+        if with_cover:
+            return mix_result(saved, context, cover)
         return FileResponse(saved, media_type="audio/mpeg", filename="Music_Mix.mp3",
                             background=BackgroundTask(lambda: saved.unlink(missing_ok=True)))
 

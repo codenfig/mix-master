@@ -52,3 +52,9 @@ npm run build
 ```
 
 This repository is a development MVP. Production authentication, quotas, model deployment and backup/restore procedures require additional hardening. Only process audio you have permission to use.
+
+## Music Mix cover art
+
+Set `OPENAI_API_KEY` in the backend environment. In Music Mix, enter a title, add songs, and choose **Create Music Mix**. When audio rendering succeeds, MixMaster requests one cover based on the final playback order, including every track's filename, BPM, key, energy and duration, the energy progression, and the crossfade. These metadata and the mix title are sent to the OpenAI image API. Audio and lyrics are not sent. Image generation incurs API usage charges.
+
+The result shows the final tracklist and provides the MP3 and, when available, a 3000 × 3000 JPEG. An artwork failure leaves the MP3 available. Existing API clients can omit the `with_cover` render form field to receive the original MP3 response.
