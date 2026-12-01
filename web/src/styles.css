@@ -379,3 +379,59 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
     display: none;
   }
 }
+
+/* Shared type scale for the desktop and mobile audio workspace. */
+#root .mix-app {
+  --type-caption: .8125rem;
+  --type-label: .875rem;
+  --type-body: 1rem;
+  --type-heading: 1.25rem;
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+#root .mix-app .brand strong { font-size: var(--type-heading); }
+#root .mix-app .brand small,
+#root .mix-app .nav-label,
+#root .mix-app .mm-top-status { font-size: var(--type-caption); }
+#root .mix-app .sidebar .nav { font-size: var(--type-body); }
+#root .mix-app .mm-top-nav a,
+#root .mix-app .mix-help strong { font-size: var(--type-label); }
+
+#root .mix-app :is(.mix-help small, .mix-overview-card p, .music-mix-mode small,
+  .music-mix-dropzone small, .music-mix-slider-labels, .music-mix-track-body > small,
+  .music-mix-footnote, .stem-panel-heading p, .stem-results-heading p,
+  .stem-output-selection small, .stem-drop span, .stem-processing small, .stem-notes p,
+  .vocal-panel-title p, .vocal-drop > span, .vocal-drop .vocal-file-types,
+  .vocal-file small, .vocal-note, .voice-profile small, .voice-note,
+  .generated-toolbar p, .generated-file-info small) {
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+
+#root .mix-app :is(.music-mix-mode strong, .music-mix-file-heading, .music-mix-slider-heading,
+  .stem-output-selection label, .stem-notes summary, .generated-file-info strong) {
+  font-size: var(--type-label);
+  line-height: 1.4;
+}
+
+#root .mix-app :is(.music-mix-actions button, .music-mix-download,
+  .stem-primary, .vocal-action, .master-action) {
+  font-size: var(--type-label);
+}
+
+#root .mix-app .master-studio :is(.master-hint, .master-preset small, .master-drop small,
+  .master-advanced summary small, .master-format-options small, .master-player-heading small,
+  .master-panel-title p, .master-footnote) {
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+
+#root .mix-app .master-studio :is(.master-preset strong, .master-browse,
+  .master-controls label > span, .master-advanced summary strong) {
+  font-size: var(--type-label);
+}
+
+#root .mix-app .master-studio .master-panel-title h3 {
+  font-size: var(--type-heading);
+}
