@@ -84,6 +84,8 @@ def _run(job_id):
     filters = []
     if highpass_hz:
         filters.append(f"highpass=f={highpass_hz}")
+    if job["lowpass_hz"]:
+        filters.append(f"lowpass=f={job['lowpass_hz']}")
     if bass:
         filters.append(f"bass=g={bass:.2f}:f=110")
     if mid_db:
@@ -92,6 +94,8 @@ def _run(job_id):
         filters.append(f"equalizer=f=3500:t=o:w=1:g={presence_db:.2f}")
     if treble:
         filters.append(f"treble=g={treble:.2f}:f=4500")
+    if job["deess"]:
+        filters.append(f"deesser=i={job['deess'] / 100:.2f}")
     if stereo_width != 100:
         filters.append("aformat=channel_layouts=stereo")
         # Stereo side gain: 100% is unchanged, 0% collapses the side signal.
@@ -110,7 +114,7 @@ def _run(job_id):
         # A conservative sample-peak limiter after loudnorm for extra headroom.
         ceiling = 10 ** (peak / 20.0)
         filters.append(f"alimiter=limit={ceiling:.5f}:level=0")
-    filters.append("aresample=44100")
+    filters.append(f"aresample={job['sample_rate']}")
     codec = {
         "wav": ["-c:a", "pcm_s24le"],
         "mp3": ["-c:a", "libmp3lame", "-b:a", "320k"],
@@ -146,7 +150,9 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
                          mid_db: float = Form(0), presence_db: float = Form(0),
                          stereo_width: int = Form(100), highpass_hz: int = Form(0),
                          compression_style: str = Form("gentle"),
-                         limiter: bool = Form(False), output_format: str = Form("wav")):
+                         limiter: bool = Form(False), output_format: str = Form("wav"),
+                         deess: int = Form(0), lowpass_hz: int = Form(0),
+                         sample_rate: int = Form(44100)):
     _prune()
     filename = Path(song.filename or "song").name
     ext = Path(filename).suffix.lower()
@@ -158,6 +164,10 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
         raise HTTPException(400, "Mastering values must be finite.")
     if output_format not in FORMATS:
         raise HTTPException(400, "Unsupported mastering export format.")
+    if not 0 <= deess <= 100 or lowpass_hz not in {0, 8000, 10000, 12000, 16000}:
+        raise HTTPException(400, "De-essing or high-cut settings are out of range.")
+    if sample_rate not in {44100, 48000}:
+        raise HTTPException(400, "Choose a 44.1 or 48 kHz export sample rate.")
     if compression_style not in COMPRESSION_RATIOS:
         raise HTTPException(400, "Unknown compression style.")
     if not (-6 <= mid_db <= 6 and -6 <= presence_db <= 6
@@ -190,7 +200,8 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
                              "mid_db": mid_db, "presence_db": presence_db,
                              "stereo_width": stereo_width, "highpass_hz": highpass_hz,
                              "compression_style": compression_style,
-                             "limiter": limiter, "output_format": output_format}
+                             "limiter": limiter, "output_format": output_format,
+                             "deess": deess, "lowpass_hz": lowpass_hz, "sample_rate": sample_rate}
         _executor.submit(_run, job_id)
         return {"id": job_id, "status": "queued"}
     except Exception:
@@ -207,7 +218,7 @@ def mastering_status(job_id: str):
             raise HTTPException(404, "Job not found or expired.")
         return {"id": job_id, "status": job["status"], "error": job["error"],
                 "measurements": job["measurements"],
-                "output_format": job["output_format"]}
+                "output_format": job["output_format"], "sample_rate": job["sample_rate"]}
 
 
 @router.get("/api/mastering/jobs/{job_id}/download")

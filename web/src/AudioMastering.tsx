@@ -46,6 +46,9 @@ export default function AudioMastering() {
   const [compressionStyle, setCompressionStyle] = useState<CompressionStyle>('gentle')
   const [stereoWidth, setStereoWidth] = useState(100)
   const [highpass, setHighpass] = useState(0)
+  const [lowpass, setLowpass] = useState(0)
+  const [deess, setDeess] = useState(0)
+  const [sampleRate, setSampleRate] = useState(44100)
   const [limiter, setLimiter] = useState(false)
   const [exportFormat, setExportFormat] = useState<ExportFormat>('wav')
   const [dragActive, setDragActive] = useState(false)
@@ -82,7 +85,7 @@ export default function AudioMastering() {
     setFile(next); invalidateOutput(); setError('')
   }
   function resetAdvanced() {
-    setMid(0); setPresence(0); setStereoWidth(100); setHighpass(0)
+    setMid(0); setPresence(0); setStereoWidth(100); setHighpass(0); setLowpass(0); setDeess(0)
     setCompressionStyle('gentle'); setLimiter(false); invalidateOutput()
   }
 
@@ -105,6 +108,9 @@ export default function AudioMastering() {
       data.append('compression_style', compressionStyle)
       data.append('stereo_width', String(stereoWidth))
       data.append('highpass_hz', String(highpass))
+      data.append('lowpass_hz', String(lowpass))
+      data.append('deess', String(deess))
+      data.append('sample_rate', String(sampleRate))
       data.append('limiter', String(limiter))
       data.append('output_format', exportFormat)
       const response = await fetch('/api/mastering/jobs', { method: 'POST', body: data, signal: controller.signal })
@@ -193,7 +199,15 @@ export default function AudioMastering() {
                 <option value={0}>Off</option><option value={25}>25 Hz</option><option value={40}>40 Hz</option><option value={60}>60 Hz</option><option value={80}>80 Hz</option>
               </select>
             </label>
+            <label className="master-select-field"><span>High-cut filter</span>
+              <select disabled={busy} value={lowpass} onChange={e => { setLowpass(Number(e.target.value)); invalidateOutput() }}>
+                <option value={0}>Off</option>
+                {[8000, 10000, 12000, 16000].map(hz => <option key={hz} value={hz}>{hz / 1000} kHz</option>)}
+              </select>
+            </label>
             <h4 className="master-section-label">Dynamics</h4>
+            <Slider label="De-essing intensity" value={deess} onChange={v => { setDeess(v); invalidateOutput() }}
+              min={0} max={100} step={5} unit="%" disabled={busy}/>
             <p className="master-hint">Compression intensity only affects presets with compression enabled. For Custom, turn on compression above.</p>
             <label className="master-select-field"><span>Compression intensity</span>
               <select disabled={busy} value={compressionStyle} onChange={e => { setCompressionStyle(e.target.value as CompressionStyle); invalidateOutput() }}>
@@ -207,6 +221,11 @@ export default function AudioMastering() {
         </details>
 
         <div className="master-export-options">
+          <label className="master-select-field"><span>Export sample rate</span>
+            <select disabled={busy} value={sampleRate} onChange={e => { setSampleRate(Number(e.target.value)); invalidateOutput() }}>
+              <option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option>
+            </select>
+          </label>
           <div className="master-subsection-head"><div><h4 className="master-label">Choose your format</h4></div></div>
           <div className="master-format-options">
             {([
