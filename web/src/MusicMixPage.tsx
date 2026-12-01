@@ -22,6 +22,7 @@ export default function MusicMixPage() {
   const [files, setFiles] = useState<File[]>([])
   const [mode, setMode] = useState<Mode>('build-up')
   const [transition, setTransition] = useState(8)
+  const [panel, setPanel] = useState<'setup' | 'order' | 'result'>('setup')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [audio, setAudio] = useState<string | null>(null)
   const [title, setTitle] = useState('')
@@ -38,7 +39,7 @@ export default function MusicMixPage() {
 
   useEffect(() => () => { if (cover) URL.revokeObjectURL(cover) }, [cover])
 
-  function reset() { setAnalysis(null); setAudio(null); setCover(null); setContext(null); setError('') }
+  function reset() { setPanel('setup'); setAnalysis(null); setAudio(null); setCover(null); setContext(null); setError('') }
   function addFiles(incoming: File[]) {
     setFiles(incoming)
     reset()
@@ -67,7 +68,10 @@ export default function MusicMixPage() {
         const body = await response.json().catch(() => ({})) as { detail?: string }
         throw new Error(body.detail || 'Music Mix request failed (' + response.status + ')')
       }
-      if (action === 'analyze') setAnalysis(await response.json() as Analysis)
+      if (action === 'analyze') {
+        setAnalysis(await response.json() as Analysis)
+        setPanel('order')
+      }
       else {
         const result = await response.formData()
         const mix = result.get('audio')
@@ -76,6 +80,7 @@ export default function MusicMixPage() {
         if (!(mix instanceof Blob) || typeof metadata !== 'string') throw new Error('The server did not return a complete mix')
         setContext(JSON.parse(metadata) as MixContext)
         setAudio(URL.createObjectURL(mix))
+        setPanel('result')
         setCover(image instanceof Blob ? URL.createObjectURL(image) : null)
       }
     } catch (err) {
@@ -111,7 +116,13 @@ export default function MusicMixPage() {
         <div key={step} className="music-mix-step"><span>{i+1}</span><strong>{step}</strong>{i<3 && <ArrowRight size={15}/>}</div>)}
     </div>
 
-    <div className="music-mix-setup">
+    <nav className="music-mix-panels" aria-label="Music Mix views">
+      <button type="button" disabled={!!busy} aria-pressed={panel === 'setup'} onClick={() => setPanel('setup')}>Setup</button>
+      <button type="button" disabled={!!busy || !analysis} aria-pressed={panel === 'order'} onClick={() => setPanel('order')}>Song order</button>
+      <button type="button" disabled={!!busy || !audio} aria-pressed={panel === 'result'} onClick={() => setPanel('result')}>Finished mix</button>
+    </nav>
+
+    <div className="music-mix-setup" hidden={panel !== 'setup' || !!busy}>
       <section className="music-mix-upload">
         <div className={'music-mix-dropzone'+(dragging?' is-dragging':'')}
           role="button" tabIndex={busy? -1 : 0} aria-label="Upload 2 to 20 audio files"
@@ -173,6 +184,7 @@ export default function MusicMixPage() {
       </div>
     </section>}
     {!busy && <>
+    {panel === 'order' && <>
     <section className="music-mix-order">
       <div className="music-mix-section-title"><div><h3><Activity size={20}/> Song Order <span>(by Energy)</span></h3>
         <p>{estimated ? ordered.length+' songs arranged for '+modes.find(m=>m.id===mode)?.label : 'Analyze your uploaded songs to see their energy-based order'}</p></div>
@@ -204,7 +216,8 @@ export default function MusicMixPage() {
       </div>
     </section>
 
-    <div className="music-mix-actions">
+    </>}
+    {panel !== 'result' && <div className="music-mix-actions">
       <button className="music-mix-analyze" disabled={!valid || !!busy} onClick={()=>void run('analyze')}>
         <Activity size={18}/>{busy==='analyze'?'Analyzing songs…':'Analyze energy & arrange'}
       </button>
@@ -212,10 +225,10 @@ export default function MusicMixPage() {
         <Music2 size={20}/>{busy==='render'?'Creating your mix…':'Create Music Mix'}<ArrowRight size={18}/>
       </button>
       {busy && <button className="music-mix-cancel" onClick={()=>controller.current?.abort()}>Cancel request</button>}
-    </div>
+    </div>}
     </>}
     {error && <p className="music-mix-error" role="alert">{error}</p>}
-    {audio && <section className="music-mix-result"><h3><Check size={20}/> Your Music Mix is ready</h3>
+    {audio && panel === 'result' && <section className="music-mix-result"><h3><Check size={20}/> Your Music Mix is ready</h3>
       <audio controls src={audio}/><a className="music-mix-download" href={audio} download="Music_Mix.mp3"><Download size={18}/> Download Music Mix MP3</a>
       {cover && <figure><img src={cover} width={320} height={320} style={{maxWidth:'100%',height:'auto'}} alt={`Cover for ${context?.title || 'Music Mix'}`}/>
         <figcaption><a className="music-mix-download" href={cover} download="Music_Mix.jpg"><Download size={18}/> Download Ditto cover</a></figcaption></figure>}

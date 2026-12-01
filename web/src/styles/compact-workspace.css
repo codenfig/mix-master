@@ -1,0 +1,55 @@
+/* Keep the primary controls in view while allowing long results to scroll. */
+.music-mix-page [hidden] { display: none; }
+
+.music-mix-panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.music-mix-panels button {
+  border: 1px solid var(--mm-border);
+  border-radius: 8px;
+  background: var(--mm-surface);
+  color: inherit;
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.music-mix-panels button[aria-pressed="true"] {
+  border-color: var(--mm-accent);
+  color: var(--mm-accent);
+}
+
+.music-mix-panels button:disabled { opacity: .55; cursor: default; }
+
+@media (min-width: 801px) {
+  #root .mix-app .mm-topbar { height: 48px; }
+  #root .mix-app .content { padding: 16px 22px 18px; }
+  #root .mix-app .page-heading { margin: 0 0 14px; }
+  #root .mix-app .page-heading .eyebrow { display: none; }
+  #root .mix-app .page-heading h1 { font-size: clamp(24px, 3vw, 36px); margin: 0; }
+  #root .mix-app .page-heading p { margin: 2px 0 0; }
+  #root .mix-app .page-heading-actions { display: none; }
+  #root .mix-app .content > footer { margin-top: 14px; padding: 8px 0 0; }
+  #root .mix-app .overview-banner { min-height: 0; padding: 21px 26px; }
+  #root .mix-app .overview-banner h2 { margin: 6px 0; font-size: clamp(28px, 3.5vw, 45px); }
+  #root .mix-app .overview-banner p { margin: 6px 0 12px; }
+  #root .mix-app .mix-overview-card { min-height: 122px; gap: 6px; padding: 12px; }
+  #root .mix-app .mix-overview-card span { width: 34px; height: 34px; }
+  #root .mix-app .music-mix-hero,
+  #root .mix-app .music-mix-steps,
+  #root .mix-app .master-hero,
+  #root .mix-app .stem-hero,
+  #root .mix-app .vocal-hero { display: none; }
+  .music-mix-page { gap: 12px; }
+  .music-mix-setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .music-mix-dropzone { min-height: 130px; padding: 12px; }
+  .music-mix-files { max-height: clamp(90px, 19dvh, 185px); }
+  .music-mix-result img { max-height: min(32dvh, 320px); object-fit: contain; object-position: left; }
+  .music-mix-result details[open] { max-height: 24dvh; overflow: auto; }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  .music-mix-setup { grid-template-columns: 1fr; }
+}
