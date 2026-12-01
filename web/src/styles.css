@@ -85,3 +85,38 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 @media(max-width:1160px){#root .mix-app .mix-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){#root .mix-app{display:block}#root .mix-app .mm-sidebar{width:100%;height:auto;position:relative;padding:12px}#root .mix-app .mm-brand{padding-bottom:10px}#root .mix-app .mm-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}#root .mix-app .sidebar-bottom{display:none}#root .mix-app .topbar{height:auto;min-height:60px;padding:9px}#root .mix-app .content{padding:17px 13px}}
 @media(max-width:540px){#root .mix-app .mix-overview-grid{grid-template-columns:1fr}#root .mix-app .page-heading{flex-direction:column;align-items:flex-start}#root .mix-app .mm-top-status{display:none}}
+
+
+/* Reserve space for the Overview illustration and let the cards reflow. */
+#root .mix-app .overview-banner {
+  --overview-art-size: clamp(96px, 12vw, 152px);
+  --overview-art-inset: clamp(20px, 3vw, 48px);
+  padding-inline-end: calc(var(--overview-art-size) + 2 * var(--overview-art-inset));
+  overflow-wrap: anywhere;
+}
+
+#root .mix-app .overview-banner .banner-orb {
+  inset: 50% var(--overview-art-inset) auto auto;
+  width: var(--overview-art-size);
+  height: var(--overview-art-size);
+  transform: translateY(-50%);
+}
+
+#root .mix-app .mix-overview-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+
+#root .mix-app .mix-overview-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+  #root .mix-app .overview-banner {
+    padding-inline-end: var(--overview-art-inset);
+  }
+
+  #root .mix-app .overview-banner .banner-orb {
+    display: none;
+  }
+}
