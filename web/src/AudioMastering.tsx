@@ -160,7 +160,7 @@ export default function AudioMastering() {
         {file && <div className="master-selected"><FileAudio size={18} aria-hidden="true"/><div><strong title={file.name}>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
           <button type="button" disabled={busy} onClick={() => { setFile(null); invalidateOutput() }} aria-label="Remove song"><X size={17}/></button></div>}
 
-        <div className="master-subsection-head"><div><h4 className="master-label">Choose your signature</h4></div><Sparkles size={19}/></div>
+        <div className="master-subsection-head"><div><h4 className="master-label">Choose your signature</h4></div></div>
         <div className="master-presets">
           {presets.map(item => <button type="button" key={item.id}
             className={'master-preset' + (preset === item.id ? ' selected' : '')}
@@ -207,7 +207,7 @@ export default function AudioMastering() {
         </details>
 
         <div className="master-export-options">
-          <div className="master-subsection-head"><div><h4 className="master-label">Choose your format</h4></div><Download size={19}/></div>
+          <div className="master-subsection-head"><div><h4 className="master-label">Choose your format</h4></div></div>
           <div className="master-format-options">
             {([
               ['wav', 'WAV', '24-bit lossless'],
@@ -239,7 +239,7 @@ export default function AudioMastering() {
         {output ? <div className="master-player master-ready"><div className="master-player-heading"><span className="master-player-letter is-mastered">B</span><div><strong>Final master</strong><small>Processing complete · {completedFormat.toUpperCase()} export</small></div><Check size={18}/></div>
           <audio controls src={output} aria-label="Mastered song preview"/>
           <a className="master-action" href={output} download><Download size={18}/> Download {completedFormat.toUpperCase()}</a>
-        </div> : <div className="master-placeholder"><span className="master-placeholder-icon"><Headphones size={31}/></span><h3>Your next sound starts here</h3><p>Import a track, choose your signature and hit Create My Master. Your finished audio will appear here.</p></div>}
+        </div> : <div className="master-placeholder"><h3>Your next sound starts here</h3><p>Import a track, choose your signature and hit Create My Master. Your finished audio will appear here.</p></div>}
       </section>
     </div>
 
