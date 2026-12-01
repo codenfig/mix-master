@@ -140,7 +140,7 @@ export default function AudioMastering() {
     <div className="master-grid">
       <section className="master-panel master-workspace">
         
-        <input className="hidden" ref={picker} type="file" disabled={busy} accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
+        <input hidden ref={picker} type="file" disabled={busy} accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*"
           onChange={e => { select(e.target.files?.[0]); e.target.value = '' }}/>
         <div className={"master-drop" + (dragActive ? " is-dragging" : "")}
           onDragEnter={e => { e.preventDefault(); if (!busy) setDragActive(true) }}
