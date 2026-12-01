@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 import shutil
+import subprocess
 import tempfile
 import uuid
 
@@ -42,6 +43,25 @@ def energy_order(tracks, mode="build-up"):
     return result
 
 
+def song_title(path, filename):
+    """Read the original title tag, or use the uploaded filename stem."""
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format_tags=title:stream_tags=title",
+             "-of", "json", str(path)],
+            capture_output=True, text=True, check=True, timeout=10,
+        )
+        info = json.loads(result.stdout)
+        sources = [info.get("format", {}), *info.get("streams", [])]
+        for source in sources:
+            for key, value in source.get("tags", {}).items():
+                if key.casefold() == "title" and value.strip():
+                    return value.strip()
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return Path(filename).stem or filename
+
+
 def prepare(songs, mode, transition, directory):
     # Import at request time to reuse the established upload validation and analysis.
     from server import save_uploads, inspect_tracks
@@ -53,6 +73,8 @@ def prepare(songs, mode, transition, directory):
         raise HTTPException(400, "Transition must be between 4 and 32 seconds.")
     tracks, names = save_uploads(songs, directory, len(songs))
     analysis = inspect_tracks(tracks, names)
+    for track, path, name in zip(analysis, tracks, names):
+        track['title'] = song_title(path, name)
     indices = energy_order(analysis, mode)
     return analysis, indices
 
@@ -105,10 +127,13 @@ def render_music_mix(songs: list[UploadFile] = File(...), progression: str = For
                 "title": title.strip() or "Music Mix", "progression": progression,
                 "crossfade_seconds": transition,
                 "tracks": [
-                    {key: track.get(key) for key in ("name", "bpm", "key", "energy", "duration")}
+                    {key: track.get(key) for key in ("title", "bpm", "key", "energy", "duration")}
                     for track in ordered
                 ],
             }
+            cache = Path(temp) / "cover-context.json"
+            cache.write_text(json.dumps(context, ensure_ascii=False), encoding="utf-8")
+            context = json.loads(cache.read_text(encoding="utf-8"))
             cover, context["cover_message"] = generate_cover(context)
         saved = Path(tempfile.gettempdir()) / ("music_mix_" + uuid.uuid4().hex + ".mp3")
         shutil.copyfile(output, saved)

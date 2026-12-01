@@ -101,7 +101,7 @@ def generate_cover(context):
 
     prompt = (
         "Create original square artwork for this completed music mix. "
-        "Use the original name of every track in the track list as the primary visual reference. "
+        "Use the original title of every track in the ordered track list as the primary visual reference. "
         "Find an object, place, color, or mood suggested by each song name. Include one visual cue for every track, in playback order. "
         "Connect the cues into one scene through a shared setting, palette, and lighting. "
         "For abstract or ambiguous song names, use a subtle symbolic detail rather than omitting the track. "

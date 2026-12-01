@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowRight, Check, Download, FileAudio, ListMusic, Music2, UploadCloud, X } from 'lucide-react'
 import './styles/music-mix.css'
 
-type Track = { name: string; bpm: number; key: string; energy: number; duration: number }
+type Track = { name?: string; title?: string; bpm: number; key: string; energy: number; duration: number }
 type Analysis = { tracks: Track[]; order_indices: number[]; progression: string }
 type MixContext = { title: string; cover_message: string | null; tracks: Track[] }
 type Mode = 'build-up' | 'cool-down' | 'balanced' | 'wave'
@@ -177,7 +177,7 @@ export default function MusicMixPage() {
       </div>
       {estimated ? <div className="music-mix-track-row">{ordered.map((track,i)=><div className="music-mix-track-wrap" key={i}>
         <div className="music-mix-track"><div className="music-mix-track-art"><Music2 size={28}/><b>{i+1}</b></div>
-          <div className="music-mix-track-body"><strong title={track.name}>{track.name}</strong>
+          <div className="music-mix-track-body"><strong title={(track.title || track.name || 'Untitled track')}>{(track.title || track.name || 'Untitled track')}</strong>
             <small>{Math.round(track.bpm)} BPM · {time(track.duration)}</small>
             <div className="music-mix-energy-label"><span>Relative energy</span><span>{Math.round(track.energy/maxEnergy*100)}%</span></div>
             <div className="music-mix-energy-meter"><span style={{width:levels[i]+'%'}}/></div>
@@ -220,7 +220,7 @@ export default function MusicMixPage() {
       {cover && <p>3000 × 3000 JPEG. Use the same title in Ditto and review the artwork before uploading.</p>}
       {context?.cover_message && <p role="status">{context.cover_message}</p>}
       {context && <details><summary>Final tracklist ({context.tracks.length} songs)</summary>
-        <ol>{context.tracks.map((track, index) => <li key={index}>{track.name} · {Math.round(track.bpm)} BPM · {time(track.duration)}</li>)}</ol>
+        <ol>{context.tracks.map((track, index) => <li key={index}>{(track.title || track.name || 'Untitled track')} · {Math.round(track.bpm)} BPM · {time(track.duration)}</li>)}</ol>
       </details>}
     </section>}
     <p className="music-mix-footnote">Audio is processed by your local server. Energy is estimated from loudness. Only mix audio you have permission to use.</p>
