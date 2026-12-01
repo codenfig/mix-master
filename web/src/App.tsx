@@ -55,7 +55,6 @@ export default function App(){
         {page==='audio-mastering'&&<AudioMastering/>}
         {page==='voice-studio'&&<VoiceStudio/>}
         {page==='generated-files'&&<GeneratedFilesPage/>}
-        <footer><span>MixMaster AI · Audio production</span><span>Use audio you have rights to.</span></footer>
       </div>
     </main>
   </div>

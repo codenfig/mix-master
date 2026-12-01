@@ -9,7 +9,7 @@ const tools=[
 ]
 export default function OverviewPage(){
   return <div className="overview-page">
-    <section className="overview-banner"><div className="eyebrow"><Sparkles size={16}/> YOUR AUDIO PRODUCTION WORKSPACE</div><h2>Make every <span>sound count.</span></h2><p>Mix and master tracks, process vocals, and refine recordings in one precision studio.</p><a href="#/music-mix" className="overview-cta">Open Music Mix <ArrowRight size={17}/></a><div className="banner-orb" aria-hidden="true"><Music2 size={55}/></div></section>
+    <section className="overview-banner"><h2>Make every <span>sound count.</span></h2><div className="banner-orb" aria-hidden="true"><Music2 size={55}/></div></section>
     <div className="mix-overview-grid">{tools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} className="mix-overview-card" href={tool.href}><span><Icon size={24}/></span><strong>{tool.name}</strong><p>{tool.description}</p><ArrowRight size={16}/></a>})}</div>
   </div>
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Activity, ArrowRight, Check, Download, FileAudio, Headphones, ListMusic, Music2, Sparkles, UploadCloud, X } from 'lucide-react'
+import { Activity, ArrowRight, Check, Download, FileAudio, ListMusic, Music2, UploadCloud, X } from 'lucide-react'
 import './styles/music-mix.css'
 
 type Track = { name: string; bpm: number; key: string; energy: number; duration: number }
@@ -99,22 +99,7 @@ export default function MusicMixPage() {
   const estimated = ordered.length > 0
 
   return <div className="music-mix-page">
-    <header className="music-mix-hero">
-      <div className="music-mix-hero-copy">
-        <span className="music-mix-kicker"><Sparkles size={14}/> SMART AUDIO WORKFLOW</span>
-        <h2>Music Mix <span>— Energy Flow</span></h2>
-        <p>Combine multiple complete songs into one seamless mix, automatically arranged by energy.</p>
-      </div>
-      <div className="music-mix-hero-art" aria-hidden="true">
-        <div className="music-mix-art-bars">{[22,38,26,58,43,75,49,91,64,100,76,54,83,46,65,32,48].map((height,i) => <i key={i} style={{height:height+'%'}}/>)}</div>
-        <div className="music-mix-art-disc"><Headphones size={42}/></div>
-      </div>
-    </header>
 
-    <div className="music-mix-steps" aria-label="Mix creation steps">
-      {['Upload songs','Analyze energy','Arrange by energy','Create mix'].map((step,i) =>
-        <div key={step} className="music-mix-step"><span>{i+1}</span><strong>{step}</strong>{i<3 && <ArrowRight size={15}/>}</div>)}
-    </div>
 
     <nav className="music-mix-panels" aria-label="Music Mix views">
       <button type="button" disabled={!!busy} aria-pressed={panel === 'setup'} onClick={() => setPanel('setup')}>Setup</button>
@@ -187,7 +172,7 @@ export default function MusicMixPage() {
     {panel === 'order' && <>
     <section className="music-mix-order">
       <div className="music-mix-section-title"><div><h3><Activity size={20}/> Song Order <span>(by Energy)</span></h3>
-        <p>{estimated ? ordered.length+' songs arranged for '+modes.find(m=>m.id===mode)?.label : 'Analyze your uploaded songs to see their energy-based order'}</p></div>
+        <p>{estimated ? 'Arranged for '+modes.find(m=>m.id===mode)?.label : 'Analyze your uploaded songs to see their energy-based order'}</p></div>
         {estimated && <span className="music-mix-count">{ordered.length} tracks</span>}
       </div>
       {estimated ? <div className="music-mix-track-row">{ordered.map((track,i)=><div className="music-mix-track-wrap" key={i}>

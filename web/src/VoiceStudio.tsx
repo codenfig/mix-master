@@ -55,7 +55,6 @@ export default function VoiceStudio() {
     void request('/api/voice-studio/convert',data)
   }
   return <div className="voice-studio-page">
-    <section className="master-hero"><div className="master-eyebrow"><Mic2 size={16}/> PERSONAL AI VOICE MODELS</div><h2>AI Voice <em>Studio.</em></h2><p>Upload your own voice, train a personal model, and convert vocals with a compatible singing-voice engine.</p><div className="master-hero-tags"><span>VOICE PROFILES</span><span>VOICE TRAINING</span><span>VOCAL CONVERSION</span></div></section>
     <div className="master-grid">
       <section className="master-panel"><div className="master-panel-title"><Mic2 size={22}/><div><h3>My voice profile</h3><p>Save recordings of a voice you own or have permission to use.</p></div></div>
         <label className="voice-field">Profile name<input maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
