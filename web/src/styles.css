@@ -191,3 +191,117 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 #root .mix-app :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
   accent-color: var(--studio-accent);
 }
+
+
+/* Separation workspaces use the mastering studio's input and monitor styling. */
+#root .mix-app :is(.stem-page, .vocal-page) {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+#root .mix-app :is(.stem-workspace, .vocal-grid) {
+  align-items: start;
+  gap: 16px;
+}
+
+#root .mix-app :is(.stem-panel, .stem-results-panel, .vocal-panel) {
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 24px);
+  box-shadow: 0 12px 38px #0002, inset 0 1px #ffffff08;
+}
+
+#root .mix-app :is(.stem-panel-heading, .stem-results-heading, .vocal-panel-title) h3 {
+  color: var(--studio-text);
+  font: 700 18px 'Space Grotesk', sans-serif;
+}
+
+#root .mix-app :is(.stem-panel-heading > svg, .vocal-panel-title > svg,
+  .stem-drop > svg, .vocal-drop > svg, .stem-selected > svg, .vocal-file > svg,
+  .stem-processing-icon, .vocal-empty > svg) {
+  color: var(--studio-accent);
+}
+
+#root .mix-app :is(.stem-drop, .vocal-drop) {
+  min-height: 145px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+#root .mix-app :is(.stem-drop, .vocal-drop):is(:hover, :focus-visible, .is-dragging) {
+  border-color: var(--studio-accent);
+}
+
+#root .mix-app :is(.stem-panel-heading p, .stem-results-heading p, .stem-drop span,
+  .stem-output-selection small, .stem-footnote, .stem-selected small, .vocal-panel-title p,
+  .vocal-drop > span, .vocal-drop .vocal-file-types, .vocal-file small,
+  .vocal-empty p, .vocal-result p, .vocal-note) {
+  color: var(--studio-muted);
+}
+
+#root .mix-app :is(.stem-selected, .vocal-file, .stem-processing, .stem-notes,
+  .stem-card-output, .stem-awaiting, .stem-output-selection label, .vocal-output-options label) {
+  background: var(--studio-raised);
+  border-color: var(--studio-border);
+  color: var(--studio-text);
+}
+
+#root .mix-app :is(.stem-output-selection label.is-selected,
+  .vocal-output-options label:has(input:checked), .stem-processing.is-active) {
+  background: var(--studio-selected);
+  border-color: #55c8b6;
+  color: #d9fff6;
+}
+
+#root .mix-app :is(.stem-primary, .vocal-action, .stem-download-all) {
+  border-color: #64f4e6;
+  background: var(--studio-action);
+  color: #052634;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px #44e4dc25;
+}
+
+#root .mix-app :is(.stem-primary, .vocal-action):disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+
+#root .mix-app .stem-stem-download {
+  background: var(--studio-raised);
+  border-color: #35677b;
+  color: var(--studio-accent);
+}
+
+#root .mix-app .stem-card {
+  border-radius: 13px;
+}
+
+#root .mix-app :is(.stem-card-emoji, .vocal-result-disc, .vocal-hero-disc > div) {
+  background: radial-gradient(circle at 40% 30%, #1a4556, #0a2232);
+  color: var(--studio-accent);
+  border: 1px solid #325c74;
+  box-shadow: 0 8px 25px #0003;
+}
+
+#root .mix-app :is(.vocal-empty, .vocal-result) {
+  min-height: 230px;
+  margin-top: 14px;
+  border: 1px solid var(--studio-border);
+  border-radius: 14px;
+  background: #081d2b;
+  padding: 16px;
+}
+
+#root .mix-app :is(.vocal-empty h3, .vocal-result > strong) {
+  color: var(--studio-text);
+}
+
+#root .mix-app :is(.vocal-processing, .vocal-processing button, .vocal-file button) {
+  color: var(--studio-accent);
+}
+
+#root .mix-app :is(.stem-hero-pills span, .vocal-chips span) {
+  background: var(--studio-raised);
+  border-color: var(--studio-border);
+  color: var(--studio-muted);
+}
