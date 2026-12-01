@@ -47,7 +47,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 
 /* Independent MixMaster audio workspace, without music-generation UI styles. */
 #root .mix-app{background:radial-gradient(circle at 96% 0,#1c4e5b32,transparent 40%),#031421;color:#f3fcff}
-#root .mix-app .mm-sidebar{width:235px;background:#051c29;border-right:1px solid #184a5c;padding:20px 12px}
+#root .mix-app .mm-sidebar{width:335px;background:#051c29;border-right:1px solid #184a5c;padding:20px 12px}
 #root .mix-app .mm-brand{display:flex;align-items:center;gap:8px;padding:5px 5px 29px}
 #root .mix-app .brand strong{font-size:19px;color:#f5fcff}
 #root .mix-app .brand strong span{color:#64f0e9}
