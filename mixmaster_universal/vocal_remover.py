@@ -5,18 +5,20 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from time import time
 from uuid import uuid4
+from typing import Annotated
 import subprocess
 import sys
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from starlette.background import BackgroundTask
 
 from generated_storage import save_generated
 
 router = APIRouter()
 ALLOWED = {".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac"}
 MAX_BYTES = 200 * 1024 * 1024
+QUALITY_SHIFTS = {"fast": 0, "standard": 1, "high": 3}
+OUTPUT_FILES = {"instrumental": "no_vocals.wav", "vocals": "vocals.wav"}
 TTL_SECONDS = 2 * 60 * 60
 _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vocal-remover")
 _jobs: dict[str, dict] = {}
@@ -42,7 +44,7 @@ def _run(job_id: str):
     root = Path(job["temp"].name)
     source = job["source"]
     command = [sys.executable, "-m", "demucs", "--two-stems", "vocals",
-               "-n", "htdemucs", "--out", str(root / "separated"), str(source)]
+               "-n", "htdemucs", "--shifts", str(QUALITY_SHIFTS[job["quality"]]), "--out", str(root / "separated"), str(source)]
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=1800, check=False)
         if result.returncode:
@@ -50,13 +52,16 @@ def _run(job_id: str):
                        if "No module named demucs" in result.stderr
                        else "AI separation failed. Check the server logs, FFmpeg and available memory.")
             raise RuntimeError(message)
-        output = root / "separated" / "htdemucs" / source.stem / "no_vocals.wav"
-        if not output.is_file() or output.stat().st_size == 0:
-            raise RuntimeError("Demucs did not generate an instrumental WAV.")
-        save_generated(output, "vocal_remover", job["filename"] + "_instrumental.wav", "audio/wav")
+        folder = root / "separated" / "htdemucs" / source.stem
+        kinds = OUTPUT_FILES if job["mode"] == "both" else (job["mode"],)
+        outputs = {kind: folder / OUTPUT_FILES[kind] for kind in kinds}
+        if any(not path.is_file() or not path.stat().st_size for path in outputs.values()):
+            raise RuntimeError("Demucs did not generate all requested WAV files.")
+        for kind, path in outputs.items():
+            save_generated(path, "vocal_remover", f"{job['filename']}_{kind}.wav", "audio/wav")
         with _lock:
             job["status"] = "complete"
-            job["output"] = output
+            job["outputs"] = outputs
             job["updated"] = time()
     except Exception as exc:
         with _lock:
@@ -66,7 +71,11 @@ def _run(job_id: str):
 
 
 @router.post("/api/vocal-remover/jobs", status_code=202)
-def create_vocal_job(song: UploadFile = File(...)):
+def create_vocal_job(song: UploadFile = File(...),
+                     mode: Annotated[str, Form()] = "instrumental",
+                     quality: Annotated[str, Form()] = "standard"):
+    if mode not in {*OUTPUT_FILES, "both"} or quality not in QUALITY_SHIFTS:
+        raise HTTPException(400, "Invalid separation output or quality.")
     _cleanup_expired()
     filename = Path(song.filename or "song").name
     extension = Path(filename).suffix.lower()
@@ -88,7 +97,7 @@ def create_vocal_job(song: UploadFile = File(...)):
         with _lock:
             _jobs[job_id] = {"status": "queued", "updated": time(), "temp": temp,
                              "source": source, "filename": Path(filename).stem,
-                             "output": None, "error": None}
+                             "outputs": {}, "error": None, "mode": mode, "quality": quality}
         _executor.submit(_run, job_id)
         return {"id": job_id, "status": "queued"}
     except Exception:
@@ -103,18 +112,22 @@ def vocal_job_status(job_id: str):
         job = _jobs.get(job_id)
         if job is None:
             raise HTTPException(404, "Job not found or expired.")
-        return {"id": job_id, "status": job["status"], "error": job["error"]}
+        return {"id": job_id, "status": job["status"], "error": job["error"],
+                "outputs": list(job["outputs"])}
 
 
 @router.get("/api/vocal-remover/jobs/{job_id}/download")
-def vocal_job_download(job_id: str):
+def vocal_job_download(job_id: str, stem: str | None = None):
     _cleanup_expired()
     with _lock:
         job = _jobs.get(job_id)
         if job is None or job["status"] != "complete":
-            raise HTTPException(404, "Instrumental not ready or job expired.")
-        path = job["output"]
-        name = job["filename"] + "_instrumental.wav"
+            raise HTTPException(404, "Audio is not ready or the job expired.")
+        kind = stem if stem is not None else next(iter(job["outputs"]))
+        path = job["outputs"].get(kind)
+        if path is None:
+            raise HTTPException(404, "This output is not available.")
+        name = f"{job['filename']}_{kind}.wav"
     return FileResponse(path, media_type="audio/wav", filename=name)
 
 

@@ -1,20 +1,30 @@
 import './styles/vocal-remover.css'
-import JSZip from 'jszip'
 import { useEffect, useRef, useState } from 'react'
 import { AudioLines, Download, FileAudio, LoaderCircle, MicOff, UploadCloud, X } from 'lucide-react'
 
 const accepted = ['mp3','wav','flac','m4a','ogg','aac']
+type Stem = 'instrumental' | 'vocals'
+type Mode = Stem | 'both'
+const stemNames: Record<Stem, string> = { instrumental: 'Instrumental', vocals: 'Vocals' }
 export default function VocalRemover() {
   const [file, setFile] = useState<File | null>(null)
-  const [mode,setMode] = useState<'instrumental'|'vocals'>('instrumental')
+  const [mode,setMode] = useState<Mode>('instrumental')
+  const [quality, setQuality] = useState('standard')
+  const [preview, setPreview] = useState<Stem | 'original'>('original')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [output, setOutput] = useState<string | null>(null)
+  const [output, setOutput] = useState<{ id: string; stems: Stem[] } | null>(null)
+  const [original, setOriginal] = useState<string | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const controller = useRef<AbortController | null>(null)
-  const outputRef = useRef<string | null>(null)
-  useEffect(() => () => { controller.current?.abort(); if (outputRef.current) URL.revokeObjectURL(outputRef.current) }, [])
+  useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => {
+    if (!file) { setOriginal(null); return }
+    const url = URL.createObjectURL(file)
+    setOriginal(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
   useEffect(() => {
     if (!busy) return
     const started = Date.now()
@@ -27,33 +37,18 @@ export default function VocalRemover() {
       setError('Choose a supported audio file between 1 byte and 200 MiB.')
       return
     }
-    if (outputRef.current) URL.revokeObjectURL(outputRef.current)
-    outputRef.current = null
-    setOutput(null); setError(''); setFile(next)
+    setOutput(null); setPreview('original'); setError(''); setFile(next)
   }
   async function extract() {
     if (!file || busy) return
-    setBusy(true); setElapsed(0); setError('')
+    setBusy(true); setElapsed(0); setError(''); setOutput(null); setPreview('original')
     const abort = new AbortController()
     controller.current = abort
     try {
       const data = new FormData()
       data.append('song', file)
-      if (mode === 'vocals') {
-        const separation = await fetch('/api/stem-splitter', { method: 'POST', body: data, signal: abort.signal })
-        if (!separation.ok) throw new Error('Vocal extraction failed ('+separation.status+').')
-        const archive = await separation.blob()
-        if (!archive.size) throw new Error('Empty stem archive.')
-        const zip = await JSZip.loadAsync(archive)
-        const entry = zip.file('vocals.wav')
-        if (!entry) throw new Error('Vocal stem was not included in the output.')
-        const wav = await entry.async('blob')
-        const url = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}))
-        if (outputRef.current) URL.revokeObjectURL(outputRef.current)
-        outputRef.current = url
-        setOutput(url)
-        return
-      }
+      data.append('mode', mode)
+      data.append('quality', quality)
       const response = await fetch('/api/vocal-remover/jobs', { method: 'POST', body: data, signal: abort.signal })
       if (!response.ok) {
         let detail = 'Unable to start vocal removal (' + response.status + ').'
@@ -63,7 +58,6 @@ export default function VocalRemover() {
       const created: { id: string } = await response.json()
       if (!/^[a-f0-9]{32}$/.test(created.id)) throw new Error('Invalid processing job ID.')
       const jobId = created.id
-      sessionStorage.setItem('mixmaster_vocal_job', jobId)
       while (!abort.signal.aborted) {
         await new Promise<void>((resolve, reject) => {
           const timer = window.setTimeout(resolve, 2500)
@@ -71,14 +65,13 @@ export default function VocalRemover() {
         })
         const statusResponse = await fetch('/api/vocal-remover/jobs/' + jobId, { signal: abort.signal })
         if (!statusResponse.ok) throw new Error('Unable to check extraction status.')
-        const status: { status: string; error?: string } = await statusResponse.json()
+        const status: { status: string; error?: string; outputs?: Stem[] } = await statusResponse.json()
         if (status.status === 'failed') throw new Error(status.error || 'Vocal removal failed.')
         if (status.status === 'complete') {
-          const downloadUrl = '/api/vocal-remover/jobs/' + jobId + '/download'
-          if (outputRef.current) URL.revokeObjectURL(outputRef.current)
-          outputRef.current = null
-          setOutput(downloadUrl)
-          sessionStorage.removeItem('mixmaster_vocal_job')
+          const stems = status.outputs ?? []
+          if (!stems.length || stems.some(stem => !(stem in stemNames))) throw new Error('No supported audio outputs were returned.')
+          setOutput({ id: jobId, stems })
+          setPreview(stems[0])
           break
         }
       }
@@ -87,21 +80,42 @@ export default function VocalRemover() {
       else setError(err instanceof Error ? err.message : 'Unable to remove vocals.')
     } finally { setBusy(false); controller.current = null }
   }
+  const download = (stem: Stem) => '/api/vocal-remover/jobs/' + output?.id + '/download?stem=' + stem
+  const previewUrl = preview === 'original' ? original : output ? download(preview) : null
   return <div className="vocal-page">
     <div className="vocal-grid"><section className="vocal-panel"><div className="vocal-panel-title"><UploadCloud size={22}/><div><h3>Upload a song</h3></div></div>
-      <input ref={input} type="file" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*" className="hidden" onChange={e=>{select(e.target.files?.[0]);e.target.value=''}}/>
+      <input ref={input} type="file" accept=".mp3,.wav,.flac,.m4a,.ogg,.aac,audio/*" hidden disabled={busy} onChange={e=>{select(e.target.files?.[0]);e.target.value=''}}/>
       <div className="vocal-drop" role="button" tabIndex={0} onClick={()=>!busy&&input.current?.click()} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&!busy){e.preventDefault();input.current?.click()}}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)select(e.dataTransfer.files[0])}}><FileAudio size={38}/><strong>Drop your audio here</strong><span>or click to browse your files</span><span className="vocal-file-types">MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</span></div>
-      {file&&<div className="vocal-file"><FileAudio size={21}/><div><strong>{file.name}</strong><small>{(file.size/1048576).toFixed(1)} MiB · Ready for extraction</small></div><button type="button" disabled={busy} onClick={()=>{setFile(null);setOutput(null);if(outputRef.current)URL.revokeObjectURL(outputRef.current);outputRef.current=null}} aria-label="Remove selected file"><X size={18}/></button></div>}
+      {file&&<div className="vocal-file"><FileAudio size={21}/><div><strong>{file.name}</strong><small>{(file.size/1048576).toFixed(1)} MiB · Ready for extraction</small></div><button type="button" disabled={busy} onClick={()=>{setFile(null);setOutput(null);setPreview('original');setError('')}} aria-label="Remove selected file"><X size={18}/></button></div>}
       <fieldset className="vocal-output-options"><legend>Output option</legend>
-        <label><input type="radio" name="vocal-output-mode" checked={mode==='instrumental'} disabled={busy} onChange={()=>{setMode('instrumental');setOutput(null);if(outputRef.current){URL.revokeObjectURL(outputRef.current);outputRef.current=null}}}/><span>Remove vocals (instrumental only)</span></label>
-        <label><input type="radio" name="vocal-output-mode" checked={mode==='vocals'} disabled={busy} onChange={()=>{setMode('vocals');setOutput(null);if(outputRef.current){URL.revokeObjectURL(outputRef.current);outputRef.current=null}}}/><span>Extract vocals (vocals only)</span></label>
+        {(['instrumental', 'vocals', 'both'] as const).map(value => <label key={value}>
+          <input type="radio" name="vocal-output-mode" checked={mode === value} disabled={busy}
+            onChange={() => { setMode(value); setOutput(null); setPreview('original') }}/>
+          <span>{value === 'both' ? 'Vocals and instrumental' : stemNames[value]}</span>
+        </label>)}
       </fieldset>
-      <button className="vocal-action" type="button" disabled={!file||busy} onClick={extract}>{busy?<><LoaderCircle className="spin" size={19}/> Processing audio…</>:<><MicOff size={19}/> {mode==='instrumental'?'Remove Vocals':'Extract Vocals'}</>}</button>
-      {busy&&<div className="vocal-processing" role="status">Separating vocals and instrumental… {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')} elapsed. Processing may take several minutes. <button type="button" onClick={()=>controller.current?.abort()}>Cancel</button></div>}
+      <label className="vocal-quality">Separation quality
+        <select value={quality} disabled={busy} onChange={e => setQuality(e.target.value)}>
+          <option value="fast">Fast</option><option value="standard">Standard</option><option value="high">High quality · slower</option>
+        </select>
+      </label>
+      <button className="vocal-action" type="button" disabled={!file||busy} onClick={extract}>{busy?<><LoaderCircle className="spin" size={19}/> Processing audio…</>:<><MicOff size={19}/> Separate audio</>}</button>
+      {busy&&<div className="vocal-processing" role="status">Separating vocals and instrumental… {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,'0')} elapsed. Processing may take several minutes. <button type="button" onClick={()=>controller.current?.abort()}>Stop waiting</button></div>}
       {error&&<p className="vocal-error" role="alert">{error}</p>}
     </section>
-    <section className="vocal-panel"><div className="vocal-panel-title"><AudioLines size={22}/><div><h3>{mode==='instrumental'?'Instrumental preview':'Vocal preview'}</h3></div></div>
-      {output?<div className="vocal-result"><div className="vocal-result-disc"><AudioLines size={45}/></div><strong>{mode==='instrumental'?'Instrumental ready':'Vocals ready'}</strong><p>AI-separated {mode==='instrumental'?'accompaniment':'vocal stem'} · WAV</p><audio controls src={output} aria-label="Instrumental audio preview"/><a className="vocal-action" href={output} download><Download size={19}/> Download {mode==='instrumental'?'Instrumental':'Vocals'}</a></div>:<div className="vocal-empty"><MicOff size={49}/><h3>Your {mode==='instrumental'?'instrumental':'vocals'} will appear here</h3></div>}
+    <section className="vocal-panel">
+      <div className="vocal-panel-title"><AudioLines size={22}/><h3>Preview and download</h3></div>
+      {previewUrl ? <div className="vocal-preview">
+        <div className="vocal-preview-options" aria-label="Preview source">
+          <button type="button" aria-pressed={preview === 'original'} onClick={() => setPreview('original')}>Original</button>
+          {output?.stems.map(stem => <button key={stem} type="button" aria-pressed={preview === stem}
+            onClick={() => setPreview(stem)}>{stemNames[stem]}</button>)}
+        </div>
+        <audio key={previewUrl} controls src={previewUrl} aria-label={preview === 'original' ? 'Original audio' : stemNames[preview]}/>
+        {output?.stems.map(stem => <a key={stem} className="vocal-action" href={download(stem)} download>
+          <Download size={18}/> Download {stemNames[stem]} WAV
+        </a>)}
+      </div> : <div className="vocal-empty"><p>Choose an audio file to preview it here.</p></div>}
     </section></div><p className="vocal-note">AI separation is approximate: some vocal residue or instrumental artifacts may remain. Process audio you have permission to use.</p>
   </div>
 }
