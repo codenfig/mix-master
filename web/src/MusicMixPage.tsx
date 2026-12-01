@@ -65,8 +65,14 @@ export default function MusicMixPage() {
       }
       const response = await fetch('/api/music-mix/' + action, { method: 'POST', body, signal: abort.signal })
       if (!response.ok) {
-        const body = await response.json().catch(() => ({})) as { detail?: string }
-        throw new Error(body.detail || 'Music Mix request failed (' + response.status + ')')
+        const body = await response.json().catch(() => ({})) as { detail?: unknown }
+        if (typeof body.detail === 'string') throw new Error(body.detail)
+        if (response.status >= 500) {
+          const health = await fetch('/health', { signal: abort.signal }).catch(() => null)
+          if (!health?.ok) throw new Error('MixMaster backend is unreachable. Start the Python server on port 8000 and try again.')
+          throw new Error('Music Mix failed on the backend. Check the Python server terminal for the error.')
+        }
+        throw new Error('Music Mix request failed (' + response.status + ')')
       }
       if (action === 'analyze') {
         setAnalysis(await response.json() as Analysis)

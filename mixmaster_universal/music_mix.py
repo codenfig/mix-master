@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import math
 import shutil
 import subprocess
 import tempfile
@@ -55,7 +56,7 @@ def song_title(path, filename):
         sources = [info.get("format", {}), *info.get("streams", [])]
         for source in sources:
             for key, value in source.get("tags", {}).items():
-                if key.casefold() == "title" and value.strip():
+                if key.casefold() == "title" and isinstance(value, str) and value.strip():
                     return value.strip()
     except (OSError, subprocess.SubprocessError, ValueError):
         pass
@@ -73,8 +74,12 @@ def prepare(songs, mode, transition, directory):
         raise HTTPException(400, "Transition must be between 4 and 32 seconds.")
     tracks, names = save_uploads(songs, directory, len(songs))
     analysis = inspect_tracks(tracks, names)
-    for track, path, name in zip(analysis, tracks, names):
-        track['title'] = song_title(path, name)
+    for index, (track, path, name) in enumerate(zip(analysis, tracks, names), start=1):
+        if not all(math.isfinite(track[field]) for field in ("bpm", "energy", "duration")):
+            raise HTTPException(422, f"Track {index} ({name}) returned invalid audio measurements.")
+        if track.get("beat_offset") is not None and not math.isfinite(track["beat_offset"]):
+            track["beat_offset"] = None
+        track["title"] = song_title(path, name)
     indices = energy_order(analysis, mode)
     return analysis, indices
 
