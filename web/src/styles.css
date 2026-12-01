@@ -85,3 +85,109 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 @media(max-width:1160px){#root .mix-app .mix-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){#root .mix-app{display:block}#root .mix-app .mm-sidebar{width:100%;height:auto;position:relative;padding:12px}#root .mix-app .mm-brand{padding-bottom:10px}#root .mix-app .mm-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}#root .mix-app .sidebar-bottom{display:none}#root .mix-app .topbar{height:auto;min-height:60px;padding:9px}#root .mix-app .content{padding:17px 13px}}
 @media(max-width:540px){#root .mix-app .mix-overview-grid{grid-template-columns:1fr}#root .mix-app .page-heading{flex-direction:column;align-items:flex-start}#root .mix-app .mm-top-status{display:none}}
+
+
+/* Audio Mastering palette shared by the web workspace. */
+:root {
+  --studio-text: #f2fbff;
+  --studio-muted: #b3ccd9;
+  --studio-accent: #7cf7e8;
+  --studio-border: #23475d;
+  --studio-raised: #0c2434;
+  --studio-selected: #145248;
+  --studio-panel: linear-gradient(155deg, #0d2232, #091a29 58%, #0a192b);
+  --studio-action: linear-gradient(110deg, #59e8e3, #92f3dd);
+  color-scheme: dark;
+}
+
+#root .mix-app {
+  color: var(--studio-text);
+  background: radial-gradient(ellipse at 78% 2%, #103147, #091a29 58%, #081722);
+}
+
+#root .mix-app :is(.mm-sidebar, .mm-topbar) {
+  background: #091a29;
+  border-color: var(--studio-border);
+}
+
+#root .mix-app :is(.nav.active, .mm-top-nav a.active) {
+  background: var(--studio-selected);
+  border-color: #55c8b6;
+  color: #d9fff6;
+}
+
+#root .mix-app :is(.nav, .mm-top-nav a):hover:not(.active) {
+  background: var(--studio-raised);
+  color: var(--studio-accent);
+}
+
+#root .mix-app :is(
+  .mix-overview-card, .music-mix-upload, .music-mix-controls, .music-mix-order,
+  .music-mix-timeline, .music-mix-result, .music-mix-processing, .vocal-panel,
+  .stem-panel, .stem-results-panel, .stem-card, .voice-studio-page .master-panel,
+  .generated-toolbar, .generated-item
+) {
+  background: var(--studio-panel);
+  border-color: var(--studio-border);
+  color: var(--studio-text);
+}
+
+#root .mix-app :is(.overview-banner, .music-mix-hero, .stem-hero, .vocal-hero, .voice-studio-page .master-hero) {
+  background: radial-gradient(ellipse at 80% 38%, #1a4556, transparent 58%), var(--studio-panel);
+  border-color: var(--studio-border);
+  color: var(--studio-text);
+}
+
+#root .mix-app :is(.overview-banner p, .music-mix-hero p, .stem-hero p, .vocal-hero p,
+  .voice-studio-page .master-hero p, .voice-studio-page .master-panel-title p,
+  .mix-overview-card p, .generated-empty) {
+  color: var(--studio-muted);
+}
+
+#root .mix-app :is(.overview-banner h2 span, .overview-banner .eyebrow, .music-mix-kicker,
+  .music-mix-hero h2 span, .stem-eyebrow, .vocal-eyebrow, .stem-hero h2 em, .vocal-hero h2 em,
+  .voice-studio-page .master-hero h2 em, .voice-studio-page .master-eyebrow,
+  .voice-studio-page .master-panel-title > svg, .mix-overview-card > svg) {
+  color: var(--studio-accent);
+}
+
+#root .mix-app :is(.music-mix-dropzone, .stem-drop, .vocal-drop) {
+  border-color: #35677b;
+  background: radial-gradient(ellipse at 50% 0, #1b4b5a55, transparent 70%), #081d2b;
+}
+
+#root .mix-app :is(.music-mix-mode, .music-mix-panels button, .generated-filters button, .voice-profile) {
+  background: var(--studio-raised);
+  border-color: var(--studio-border);
+  color: var(--studio-text);
+}
+
+#root .mix-app :is(.music-mix-mode.selected, .music-mix-panels button[aria-pressed="true"],
+  .generated-filters button.active, .generated-filters button[aria-pressed="true"]) {
+  background: var(--studio-selected);
+  border-color: #55c8b6;
+  color: #d9fff6;
+}
+
+#root .mix-app :is(.music-mix-create, .music-mix-download, .vocal-action, .stem-download-all,
+  .stem-action, .voice-studio-page .master-action, .overview-banner > a) {
+  background: var(--studio-action);
+  border-color: #64f4e6;
+  color: #052634;
+}
+
+#root .mix-app .music-mix-page {
+  --mm-accent: var(--studio-accent);
+  --mm-border: var(--studio-border);
+  --mm-muted: var(--studio-muted);
+  --mm-surface: var(--studio-raised);
+}
+
+#root .mix-app :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 3px;
+}
+
+#root .mix-app :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--studio-accent);
+}
