@@ -36,8 +36,6 @@
   #root .mix-app .overview-banner { min-height: 0; padding: 21px 26px; }
   #root .mix-app .overview-banner h2 { margin: 6px 0; font-size: clamp(28px, 3.5vw, 45px); }
   #root .mix-app .overview-banner p { margin: 6px 0 12px; }
-  #root .mix-app .mix-overview-card { min-height: 122px; gap: 6px; padding: 12px; }
-  #root .mix-app .mix-overview-card span { width: 34px; height: 34px; }
   #root .mix-app .music-mix-hero,
   #root .mix-app .music-mix-steps,
   #root .mix-app .master-hero,
@@ -52,4 +50,41 @@
 }
 @media (min-width: 801px) and (max-width: 950px) {
   .music-mix-setup { grid-template-columns: 1fr; }
+}
+
+#root .mix-app .mix-overview-grid {
+  gap: 16px;
+  margin-top: 0;
+}
+
+#root .mix-app .mix-overview-card {
+  padding: clamp(12px, 2dvh, 22px);
+  min-height: 205px;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+#root .mix-app .mix-overview-card .overview-tool-icon {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  border-radius: 18px;
+}
+
+#root .mix-app .overview-tool-icon svg {
+  width: 96px;
+  height: 96px;
+}
+
+#root .mix-app .mix-overview-card strong { font-size: 18px; }
+#root .mix-app .mix-overview-card p { flex: 0 0 auto; font-size: 13px; max-width: 32ch; }
+
+@media (min-width: 1050px) and (min-height: 580px) {
+  #root .mix-app .mix-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(min-content, 1fr));
+    min-height: calc(100dvh - 82px);
+  }
 }

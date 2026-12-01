@@ -1,4 +1,4 @@
-import { ArrowRight, AudioLines, FileAudio, FolderOpen, Headphones, ListMusic, Music2, Sparkles } from 'lucide-react'
+import { ArrowRight, AudioLines, FileAudio, FolderOpen, Headphones, ListMusic, Sparkles } from 'lucide-react'
 const tools=[
   {name:'Music Mix',description:'Arrange full tracks by energy and export seamless blends.',href:'#/music-mix',icon:ListMusic},
   {name:'Audio Mastering',description:'Control loudness, equalization, width and dynamics.',href:'#/audio-mastering',icon:Sparkles},
@@ -9,7 +9,6 @@ const tools=[
 ]
 export default function OverviewPage(){
   return <div className="overview-page">
-    <section className="overview-banner"><h2>Make every <span>sound count.</span></h2><div className="banner-orb" aria-hidden="true"><Music2 size={55}/></div></section>
-    <div className="mix-overview-grid">{tools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} className="mix-overview-card" href={tool.href}><span><Icon size={24}/></span><strong>{tool.name}</strong><p>{tool.description}</p><ArrowRight size={16}/></a>})}</div>
+    <div className="mix-overview-grid">{tools.map(tool=>{const Icon=tool.icon;return <a key={tool.href} className="mix-overview-card" href={tool.href}><span className="overview-tool-icon"><Icon size={96} strokeWidth={1.5} aria-hidden="true"/></span><strong>{tool.name}</strong><p>{tool.description}</p><ArrowRight size={18} aria-hidden="true"/></a>})}</div>
   </div>
 }
