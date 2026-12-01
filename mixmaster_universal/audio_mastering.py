@@ -93,6 +93,7 @@ def _run(job_id):
     if treble:
         filters.append(f"treble=g={treble:.2f}:f=4500")
     if stereo_width != 100:
+        filters.append("aformat=channel_layouts=stereo")
         # Stereo side gain: 100% is unchanged, 0% collapses the side signal.
         side_gain = stereo_width / 100.0
         filters.append(
@@ -104,7 +105,7 @@ def _run(job_id):
     if compression:
         ratio = COMPRESSION_RATIOS[comp_style]
         filters.append(f"acompressor=threshold=0.12:ratio={ratio:.1f}:attack=15:release=180:makeup=1")
-    filters.append(f"loudnorm=I={target:.1f}:TP={peak:.1f}:LRA=9")
+    filters.append(f"loudnorm=I={target:.1f}:TP={peak:.1f}:LRA={job['loudness_range']}")
     if limiter:
         # A conservative sample-peak limiter after loudnorm for extra headroom.
         ceiling = 10 ** (peak / 20.0)
@@ -183,7 +184,8 @@ def create_mastering_job(song: UploadFile = File(...), preset: str = Form("balan
         job_id = uuid4().hex
         with _lock:
             _jobs[job_id] = {"status": "queued", "updated": time(), "temp": temp,
-                             "source": source, "options": options, "output": None, "measurements": None,
+                             "source": source, "options": options,
+                             "loudness_range": 20 if preset == "dynamic" else 9, "output": None, "measurements": None,
                              "filename": Path(filename).stem, "error": None,
                              "mid_db": mid_db, "presence_db": presence_db,
                              "stereo_width": stereo_width, "highpass_hz": highpass_hz,

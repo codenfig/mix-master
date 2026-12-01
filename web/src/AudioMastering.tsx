@@ -16,12 +16,12 @@ const presets: { id: Preset; title: string; subtitle: string }[] = [
   { id: 'dynamic', title: 'Dynamic', subtitle: 'Preserve more musical contrast' },
   { id: 'custom', title: 'Custom', subtitle: 'Set loudness and EQ yourself' },
 ]
-const presetTargets: Record<Preset, { loudness: number; ceiling: number }> = {
+const presetTargets: Record<Preset, { loudness: number; ceiling: number; tone?: string }> = {
   balanced: { loudness: -14, ceiling: -1.5 },
-  club: { loudness: -10, ceiling: -1 },
+  club: { loudness: -10, ceiling: -1, tone: '+1 dB bass, +0.5 dB treble, compression on' },
   streaming: { loudness: -14, ceiling: -1 },
-  warm: { loudness: -16, ceiling: -1.5 },
-  dynamic: { loudness: -17, ceiling: -2 },
+  warm: { loudness: -16, ceiling: -1.5, tone: '+1.5 dB bass, −0.5 dB treble' },
+  dynamic: { loudness: -17, ceiling: -2, tone: 'Wider loudness range, compression off' },
   custom: { loudness: -14, ceiling: -1.5 },
 }
 function Slider({ label, value, onChange, min, max, step, unit, disabled = false }: {
@@ -67,7 +67,12 @@ export default function AudioMastering() {
   }, [busy])
 
   function invalidateOutput() { setOutput(null); setComparison(null) }
-  function choosePreset(next: Preset) { setPreset(next); invalidateOutput() }
+  function choosePreset(next: Preset) {
+    if (next === preset) return
+    setPreset(next)
+    setError('')
+    invalidateOutput()
+  }
   function select(next?: File) {
     if (!next || busy) return
     if (!formats.has(next.name.split('.').pop()?.toLowerCase() || '') || next.size === 0 || next.size > 200 * 1024 * 1024) {
@@ -163,7 +168,7 @@ export default function AudioMastering() {
             <span className="master-preset-top"><span className="master-preset-glyph" aria-hidden="true">{item.id === 'balanced' ? '◈' : item.id === 'club' ? '◉' : item.id === 'streaming' ? '≋' : item.id === 'warm' ? '◐' : item.id === 'dynamic' ? '⌁' : '✳'}</span>{preset === item.id && <Check size={14}/>}</span><strong>{item.title}</strong><small>{item.subtitle}</small>
           </button>)}
         </div>
-        <p className="master-hint">Selected target: <strong>{preset === 'custom' ? target : presetTargets[preset].loudness} LUFS</strong> · true peak ceiling: <strong>{preset === 'custom' ? peak : presetTargets[preset].ceiling} dBTP</strong>. Targets are approximate.</p>
+        <p className="master-hint">Selected target: <strong>{preset === 'custom' ? target : presetTargets[preset].loudness} LUFS</strong> · true peak ceiling: <strong>{preset === 'custom' ? peak : presetTargets[preset].ceiling} dBTP</strong>{presetTargets[preset].tone ? ` · ${presetTargets[preset].tone}` : ''}. Targets are approximate.</p>
 
         {preset === 'custom' && <div className="master-controls">
           <h4 className="master-section-label">Custom mastering</h4>
