@@ -58,8 +58,8 @@
 }
 
 #root .mix-app .mix-overview-card {
-  padding: clamp(12px, 2dvh, 22px);
-  min-height: 205px;
+  padding: 12px;
+  min-height: 190px;
   gap: 8px;
   align-items: center;
   justify-content: center;
@@ -81,10 +81,10 @@
 #root .mix-app .mix-overview-card strong { font-size: 18px; }
 #root .mix-app .mix-overview-card p { flex: 0 0 auto; font-size: 13px; max-width: 32ch; }
 
-@media (min-width: 1050px) and (min-height: 580px) {
+@media (min-width: 1050px) {
   #root .mix-app .mix-overview-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(min-content, 1fr));
-    min-height: calc(100dvh - 82px);
+    max-width: min(100%, 920px);
+    margin-inline: auto;
   }
 }
