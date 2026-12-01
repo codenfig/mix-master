@@ -218,7 +218,8 @@ export default function MusicMixPage() {
     {audio && <section className="music-mix-result"><h3><Check size={20}/> Your Music Mix is ready</h3>
       <audio controls src={audio}/><a className="music-mix-download" href={audio} download="Music_Mix.mp3"><Download size={18}/> Download Music Mix MP3</a>
       {cover && <figure><img src={cover} width={320} height={320} style={{maxWidth:'100%',height:'auto'}} alt={`Cover for ${context?.title || 'Music Mix'}`}/>
-        <figcaption><a className="music-mix-download" href={cover} download="Music_Mix.jpg"><Download size={18}/> Download cover JPEG</a></figcaption></figure>}
+        <figcaption><a className="music-mix-download" href={cover} download="Music_Mix.jpg"><Download size={18}/> Download Ditto cover</a></figcaption></figure>}
+      {cover && <p>3000 × 3000 JPEG. Use the same title in Ditto and review the artwork before uploading.</p>}
       {context?.cover_message && <p role="status">{context.cover_message}</p>}
       {context && <details><summary>Final tracklist ({context.tracks.length} songs)</summary>
         <ol>{context.tracks.map((track, index) => <li key={index}>{track.name} · {Math.round(track.bpm)} BPM · {time(track.duration)}</li>)}</ol>

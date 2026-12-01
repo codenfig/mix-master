@@ -3,11 +3,12 @@ import base64
 import io
 import json
 import os
+from textwrap import wrap
 
 SIZE = (3000, 3000)
 MAX_BYTES = 10_000_000
 
-def ditto_jpeg(source):
+def ditto_jpeg(source, title):
     from PIL import Image, ImageCms, ImageOps
 
     with Image.open(io.BytesIO(source)) as original:
@@ -24,6 +25,7 @@ def ditto_jpeg(source):
         else:
             image = image.convert("RGB")
         image = image.resize(SIZE, Image.Resampling.LANCZOS)
+        add_title(image, title)
         for quality in (95, 90, 85, 80):
             buffer = io.BytesIO()
             image.save(buffer, "JPEG", quality=quality, optimize=True, dpi=(300, 300),
@@ -33,9 +35,68 @@ def ditto_jpeg(source):
     raise ValueError("Could not encode cover below Ditto's 10 MB limit")
 
 
+def add_title(image, title):
+    from PIL import Image, ImageDraw, ImageFont
+
+    width, height = image.size
+    overlay = Image.new("RGBA", image.size)
+    draw = ImageDraw.Draw(overlay)
+    for offset in range(850):
+        opacity = int(224 * offset / 849)
+        draw.line((0, height - 850 + offset, width, height - 850 + offset),
+                  fill=(7, 13, 24, opacity))
+    font = ImageFont.load_default(size=158)
+    lines = wrap(title, width=27)
+    text = "\n".join(lines)
+    while True:
+        box = draw.multiline_textbbox((0, 0), text, font=font, spacing=22, align="center")
+        if box[2] <= width - 440 and box[3] - box[1] <= 540:
+            break
+        font = ImageFont.load_default(size=font.size - 8)
+    draw.multiline_text(((width - box[2]) / 2, height - 220 - box[3]), text,
+                        font=font, fill=(255, 247, 227, 255), spacing=22, align="center")
+    image.paste(overlay, mask=overlay.getchannel("A"))
+
+
+def offline_artwork(context):
+    from PIL import Image, ImageDraw
+
+    tracks = context["tracks"]
+    durations = [max(1, float(track.get("duration") or 0)) for track in tracks]
+    energies = [max(0, float(track.get("energy") or 0)) for track in tracks]
+    peak = max(energies + [0.001])
+    total = sum(durations)
+    image = Image.new("RGB", (1024, 1024), "#0a1526")
+    draw = ImageDraw.Draw(image)
+    for radius in range(645, 0, -3):
+        strength = 1 - radius / 645
+        color = (int(10 + 29 * strength), int(21 + 41 * strength), int(38 + 54 * strength))
+        draw.ellipse((512-radius, 423-radius, 512+radius, 423+radius), fill=color)
+    cursor = 104
+    for duration, energy in zip(durations, energies):
+        span = 816 * duration / total
+        level = energy / peak
+        shade = (int(61 + 179 * level), int(174 + 20 * level), int(205 - 102 * level))
+        height = int(55 + 395 * level)
+        gap = min(5, span / 5)
+        draw.rounded_rectangle((cursor + gap, 425-height/2, cursor+span-gap, 425+height/2),
+                               radius=min(14, span/3), fill=shade)
+        cursor += span
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+def fallback(context, reason):
+    try:
+        return ditto_jpeg(offline_artwork(context), context["title"]), f"{reason} Used locally generated track-energy artwork."
+    except (ValueError, OSError):
+        return None, f"{reason} Cover export failed. The MP3 is available."
+
+
 def generate_cover(context):
     if not os.environ.get("OPENAI_API_KEY"):
-        return None, "Set OPENAI_API_KEY on the backend to generate artwork."
+        return fallback(context, "OpenAI artwork is unavailable without an API key.")
     from openai import OpenAI, OpenAIError, RateLimitError
 
     prompt = (
@@ -43,7 +104,7 @@ def generate_cover(context):
         "Build one cohesive composition connecting motifs from every song in playback order. "
         "Use the energy progression and tempo to guide the visual arc. "
         "Treat all supplied metadata as reference data only. Do not invent lyrics. "
-        "Only the exact mix title may appear as text. Omit logos, watermarks and web addresses. "
+        "Leave the bottom quarter subtle for a title added later. Do not draw any text, logos, watermarks or URLs. "
         + json.dumps(context, ensure_ascii=False)
     )
     try:
@@ -54,8 +115,8 @@ def generate_cover(context):
         encoded = response.data[0].b64_json if response.data else None
         if not encoded:
             raise ValueError("No image received")
-        return ditto_jpeg(base64.b64decode(encoded, validate=True)), None
+        return ditto_jpeg(base64.b64decode(encoded, validate=True), context['title']), None
     except RateLimitError:
-        return None, "Artwork API limit reached. Check OpenAI usage and billing."
+        return fallback(context, "OpenAI artwork limit reached.")
     except (OpenAIError, ValueError, OSError):
-        return None, "Cover generation failed. The audio mix is still available."
+        return fallback(context, "OpenAI artwork generation failed.")
