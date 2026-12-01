@@ -87,12 +87,13 @@
 #root .master-studio .master-subsection-head .master-label{font:700 18px 'Space Grotesk',sans-serif;color:#f1fbff;margin:0}
 #root .master-studio .master-subsection-head p{font-size:11px;color:#9eb8c8;margin:6px 0 0}
 #root .master-studio .master-subsection-head>svg{color:#69e6e5}
-#root .master-studio .master-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#root .master-studio .master-presets{grid-template-columns:repeat(auto-fit,minmax(min(100%, 140px),1fr));gap:10px}
 #root .master-studio .master-preset{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:5px;min-height:130px;padding:15px 14px;border:1px solid #2a4c62!important;border-radius:14px;background:linear-gradient(150deg,#102c3e,#0b2232)!important;color:#e4f4fc;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s}
 #root .master-studio .master-preset:hover:not(:disabled){transform:translateY(-2px);border-color:#6bd2d8!important;box-shadow:0 8px 23px #0003}
 #root .master-studio .master-preset.selected{border-color:#67f0e8!important;background:linear-gradient(145deg,#124a58,#103147 85%)!important;box-shadow:inset 0 0 0 1px #6cebe826,0 0 22px #00e6ed17!important}
 #root .master-studio .master-preset-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#73e9e7}
-#root .master-studio .master-preset-glyph{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid #345c74;background:#19394d;font-size:21px;color:#92bff5}
+#root .master-studio .master-preset-top > svg{position:absolute;top:10px;right:10px}
+#root .master-studio .master-preset-glyph{display:grid;place-items:center;width:96px;height:96px;flex:none;border-radius:16px;border:1px solid #345c74;background:#19394d;font-size:63px;line-height:1;color:#92bff5}
 #root .master-studio .master-preset.selected .master-preset-glyph{color:#6cf3e9;background:#125364;border-color:#3ba7b1}
 #root .master-studio .master-preset strong{font-size:12px;color:#f0fbff}
 #root .master-studio .master-preset small{font-size:10px;color:#9db8c8;line-height:1.45;margin:0}
@@ -154,7 +155,7 @@
 #root .master-studio .master-metric p,#root .master-studio .master-footnote{color:#9cb6c5}
 #root .master-studio :is(button,select,input,a,summary,.master-drop):focus-visible{outline:2px solid #7cf7e8;outline-offset:3px}
 @media(max-width:1180px){#root .master-studio .master-hero{grid-template-columns:1fr 240px}#root .master-studio .master-grid{grid-template-columns:1fr}#root .master-studio .master-monitor{position:static}}
-@media(max-width:760px){#root .master-studio .master-hero{grid-template-columns:1fr;padding:30px 24px}#root .master-studio .master-hero-art{display:none}#root .master-studio .master-flow{gap:7px;padding:13px}#root .master-studio .master-flow-step{gap:6px}#root .master-studio .master-flow-step>span{flex-basis:29px;height:29px}#root .master-studio .master-flow-step small{display:none}#root .master-studio .master-flow-step strong{font-size:10px}#root .master-studio .master-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#root .master-studio .master-hero{grid-template-columns:1fr;padding:30px 24px}#root .master-studio .master-hero-art{display:none}#root .master-studio .master-flow{gap:7px;padding:13px}#root .master-studio .master-flow-step{gap:6px}#root .master-studio .master-flow-step>span{flex-basis:29px;height:29px}#root .master-studio .master-flow-step small{display:none}#root .master-studio .master-flow-step strong{font-size:10px}}
 @media(max-width:460px){#root .master-studio .master-hero h2{font-size:38px;letter-spacing:-1.5px}#root .master-studio .master-flow>svg{display:none}#root .master-studio .master-flow-step{justify-content:center}#root .master-studio .master-flow-step>div{display:none}#root .master-studio .master-format-options{grid-template-columns:1fr}#root .master-studio .master-format-options button{min-height:58px}#root .master-studio .master-panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){#root .master-studio :is(.master-preset,.master-main-action,.master-drop,.master-expand-indicator){transition:none!important}}
 
