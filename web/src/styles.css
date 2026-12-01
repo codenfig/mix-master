@@ -87,15 +87,15 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 @media(max-width:540px){#root .mix-app .mix-overview-grid{grid-template-columns:1fr}#root .mix-app .page-heading{flex-direction:column;align-items:flex-start}#root .mix-app .mm-top-status{display:none}}
 
 
-/* Audio Mastering palette shared by the web workspace. */
+/* Overview palette shared by the web workspace. */
 :root {
-  --studio-text: #f2fbff;
-  --studio-muted: #b3ccd9;
-  --studio-accent: #7cf7e8;
-  --studio-border: #23475d;
-  --studio-raised: #0c2434;
-  --studio-selected: #145248;
-  --studio-panel: linear-gradient(155deg, #0d2232, #091a29 58%, #0a192b);
+  --studio-text: #f1fbff;
+  --studio-muted: #afcbd6;
+  --studio-accent: #78f7eb;
+  --studio-border: #205668;
+  --studio-raised: #0b3444;
+  --studio-selected: #13566a;
+  --studio-panel: #082837;
   --studio-action: linear-gradient(110deg, #59e8e3, #92f3dd);
   color-scheme: dark;
 }
@@ -304,4 +304,43 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   background: var(--studio-raised);
   border-color: var(--studio-border);
   color: var(--studio-muted);
+}
+
+/* Bring tool-specific cards and controls into the Overview palette. */
+#root .mix-app .master-studio .master-panel {
+  background: var(--studio-panel) !important;
+  border-color: var(--studio-border) !important;
+  color: var(--studio-text);
+}
+
+#root .mix-app .master-studio :is(.master-controls, .master-advanced,
+  .master-selected, .master-player, .master-metric, .master-monitor-display,
+  .master-preset, .master-format-options button, .master-select-field select) {
+  background: var(--studio-raised);
+  border-color: var(--studio-border);
+}
+
+#root .mix-app .master-studio :is(.master-preset.selected, .master-format-options button.selected) {
+  background: var(--studio-selected);
+  border-color: var(--studio-accent);
+}
+
+#root .mix-app .master-studio .master-drop {
+  background: #081d2b !important;
+  border-color: var(--studio-border) !important;
+}
+
+#root .mix-app .master-studio .master-drop:is(:hover, :focus-visible, .is-dragging) {
+  border-color: var(--studio-accent) !important;
+}
+
+#root .mix-app .master-studio .master-main-action {
+  background: var(--studio-action) !important;
+}
+
+#root .mix-app :is(.master-title-icon, .master-drop-icon, .music-mix-upload-icon,
+  .stem-card-emoji, .generated-file-icon, .vocal-result-disc) {
+  background: var(--studio-selected);
+  border-color: var(--studio-border);
+  color: var(--studio-accent);
 }
