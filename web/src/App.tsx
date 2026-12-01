@@ -49,7 +49,7 @@ export default function App(){
         <span className="mm-top-status"><span className="online-dot"/> Audio Workspace</span>
       </header>
       <div className={'content content-'+page} key={page}>
-        <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> MIXMASTER AUDIO STUDIO</div><h1>{active.label}</h1><p>{active.subtitle}</p></div><div className="page-heading-actions"><button className="action primary" onClick={()=>navigate('music-mix')}><ListMusic size={16}/> Music Mix <ArrowRight size={16}/></button></div></div>
+        <div className="page-heading">{page !== 'overview' && <div><div className="eyebrow"><Sparkles size={14}/> MIXMASTER AUDIO STUDIO</div><h1>{active.label}</h1><p>{active.subtitle}</p></div>}<div className="page-heading-actions"><button className="action primary" onClick={()=>navigate('music-mix')}><ListMusic size={16}/> Music Mix <ArrowRight size={16}/></button></div></div>
         {page==='overview'&&<OverviewPage/>}
         {page==='music-mix'&&<MusicMixPage/>}
         {page==='vocal-remover'&&<VocalRemover/>}
