@@ -344,3 +344,38 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   border-color: var(--studio-border);
   color: var(--studio-accent);
 }
+
+
+/* Reserve space for the Overview illustration and let the cards reflow. */
+#root .mix-app .overview-banner {
+  --overview-art-size: clamp(96px, 12vw, 152px);
+  --overview-art-inset: clamp(20px, 3vw, 48px);
+  padding-inline-end: calc(var(--overview-art-size) + 2 * var(--overview-art-inset));
+  overflow-wrap: anywhere;
+}
+
+#root .mix-app .overview-banner .banner-orb {
+  inset: 50% var(--overview-art-inset) auto auto;
+  width: var(--overview-art-size);
+  height: var(--overview-art-size);
+  transform: translateY(-50%);
+}
+
+#root .mix-app .mix-overview-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+
+#root .mix-app .mix-overview-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1050px) {
+  #root .mix-app .overview-banner {
+    padding-inline-end: var(--overview-art-inset);
+  }
+
+  #root .mix-app .overview-banner .banner-orb {
+    display: none;
+  }
+}
