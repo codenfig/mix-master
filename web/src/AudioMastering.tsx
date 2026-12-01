@@ -146,14 +146,10 @@ export default function AudioMastering() {
           onDragEnter={e => { e.preventDefault(); if (!busy) setDragActive(true) }}
           onDragLeave={e => { e.preventDefault(); setDragActive(false) }}
           onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); setDragActive(false); if (!busy) select(e.dataTransfer.files[0]) }}>
-          <span className="master-drop-icon"><UploadCloud size={20} aria-hidden="true"/></span>
-          <span className="master-drop-copy">
-            <strong>{dragActive ? 'Release to upload' : 'Upload a track'}</strong>
-            <small id="master-file-formats">MP3 · WAV · FLAC · M4A · OGG · AAC · Up to 200 MiB</small>
-          </span>
+          <small hidden id="master-file-formats">MP3, WAV, FLAC, M4A, OGG or AAC. Up to 200 MiB.</small>
           <button type="button" className="master-browse" disabled={busy}
             aria-describedby="master-file-formats" onClick={() => picker.current?.click()}>
-            {file ? 'Replace file' : 'Browse files'}
+            <UploadCloud size={17} aria-hidden="true"/>{dragActive ? 'Drop to upload' : file ? 'Replace file' : 'Browse files'}
           </button>
         </div>
         {file && <div className="master-selected"><FileAudio size={18} aria-hidden="true"/><div><strong title={file.name}>{file.name}</strong><small>{(file.size / 1048576).toFixed(1)} MiB</small></div>
