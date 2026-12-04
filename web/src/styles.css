@@ -611,3 +611,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   #root .mix-app .mix-overview-card{grid-column:span 2}
   #root .mix-app .mix-overview-card:nth-child(n+4){grid-column:span 3}
 }
+
+/* Wider desktop navigation; preserve the responsive dashboard grid. */
+@media(min-width:1101px){#root .mix-app .mm-sidebar{width:280px}}
+@media(min-width:801px) and (max-width:1100px){#root .mix-app .mm-sidebar{width:240px}}
