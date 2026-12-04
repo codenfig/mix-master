@@ -435,3 +435,170 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 #root .mix-app .master-studio .master-panel-title h3 {
   font-size: var(--type-heading);
 }
+
+
+/* Professional MixMaster shell and Overview — responsive layout, five tool cards */
+#root .mix-app{
+  --studio-text:#f2f6ff;
+  --studio-muted:#9aabbc;
+  --studio-accent:#70e3d2;
+  --studio-border:#283748;
+  --studio-raised:#1b3340;
+  --studio-selected:#1c393f;
+  --studio-panel:#131f2e;
+  --studio-action:#70e3d2;
+  background:#0a101b;
+  color:var(--studio-text);
+  min-height:100vh;
+}
+#root .mix-app .mm-sidebar{
+  width:238px;
+  padding:23px 15px 16px;
+  background:#111b29;
+  border-color:#273342;
+}
+#root .mix-app .mm-brand{gap:9px;padding:2px 3px 30px}
+#root .mix-app .brand-icon{
+  background:#1d494b;
+  padding:5px;
+  width:43px;
+  height:43px;
+  border-radius:10px;
+}
+#root .mix-app .brand-icon img{width:33px;height:33px}
+#root .mix-app .brand strong{font-size:18px;letter-spacing:-.5px}
+#root .mix-app .brand strong span{color:#70e3d2}
+#root .mix-app .brand small{font-size:9px;color:#8b9eaf;letter-spacing:.85px}
+#root .mix-app .nav-label{font-size:10px;color:#8193a7;letter-spacing:1.4px;padding:3px 11px 12px}
+#root .mix-app .sidebar nav{gap:6px}
+#root .mix-app .sidebar .nav{
+  min-height:43px;
+  padding:10px 13px;
+  border:1px solid transparent;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:600;
+  gap:13px;
+  color:#c1cbd8;
+  transition:background .18s,border-color .18s,color .18s;
+}
+#root .mix-app .sidebar .nav svg{width:18px;height:18px;flex-shrink:0}
+#root .mix-app .sidebar .nav:hover:not(.active){background:#1a2e3b;color:#eef7ff}
+#root .mix-app .sidebar .nav.active{background:#1c393f;border-color:transparent;color:#75ebd7;box-shadow:inset 3px 0 #67e7d4}
+#root .mix-app .mix-help{background:#152634;border:1px solid #263e4a;border-radius:10px;padding:14px;gap:8px}
+#root .mix-app .mix-help>svg{color:#70e3d2}
+#root .mix-app .mix-help strong{color:#70e3d2;font-size:11px;letter-spacing:.35px}
+#root .mix-app .mix-help small{color:#9aabbc;font-size:11px;line-height:1.5}
+#root .mix-app .mm-topbar{
+  height:65px;
+  background:#0e1723;
+  border-color:#1e2937;
+  padding:0 clamp(20px,2.9vw,42px);
+}
+#root .mix-app .mm-breadcrumb{display:flex;align-items:center;gap:9px;color:#91a6b8;font-size:13px}
+#root .mix-app .mm-breadcrumb strong{font-weight:600;color:#eaf2fa}
+#root .mix-app .mm-breadcrumb-divider{color:#587084}
+#root .mix-app .mm-top-status{color:#a4b4c3;display:flex;align-items:center;gap:9px;font-size:12px}
+#root .mix-app .mm-top-status .online-dot{display:inline-block;width:7px;height:7px;background:#70e3d2;border-radius:50%;box-shadow:0 0 0 3px #70e3d21a}
+#root .mix-app .content{max-width:1520px;padding:25px clamp(20px,3vw,44px) 38px}
+#root .mix-app .content-overview{max-width:none}
+#root .mix-app .mm-menu-toggle{display:none}
+#root .mix-app .mm-mobile-backdrop{display:none}
+#root .mix-app .mm-welcome{
+  display:flex;justify-content:space-between;align-items:center;gap:28px;
+  min-height:226px;padding:32px clamp(25px,3vw,42px);position:relative;overflow:hidden;
+  border-radius:16px;border:1px solid #284650;
+  background:linear-gradient(112deg,#152f40 0%,#102027 100%);
+}
+#root .mix-app .mm-welcome-copy{position:relative;z-index:1;max-width:680px}
+#root .mix-app .mm-welcome-eyebrow{font-size:11px;color:#71dfd2;letter-spacing:1.7px;font-weight:800}
+#root .mix-app .mm-welcome h1{
+  font:700 clamp(28px,3.1vw,43px)/1.16 'Space Grotesk',sans-serif;
+  letter-spacing:-1.5px;margin:16px 0 10px;
+}
+#root .mix-app .mm-welcome p{font-size:14px;color:#b1c4d2;margin:0 0 21px}
+#root .mix-app .mm-welcome-cta{
+  display:inline-flex;gap:10px;align-items:center;justify-content:center;
+  text-decoration:none;background:#70e3d2;color:#09252a;
+  padding:11px 18px;border-radius:8px;font-size:13px;font-weight:800;
+  transition:transform .18s,background .18s;
+}
+#root .mix-app .mm-welcome-cta:hover{transform:translateY(-2px);background:#a2f6e8}
+#root .mix-app .mm-welcome-wave{
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  width:260px;max-width:34%;height:135px;flex-shrink:0;
+  opacity:.8;mask-image:linear-gradient(to right,transparent,#000 17%,#000 87%,transparent);
+}
+#root .mix-app .mm-welcome-wave span{display:block;flex:1;min-width:2px;max-width:5px;border-radius:6px;background:#64d9cb;opacity:.55}
+#root .mix-app .mm-tools-section{margin-top:29px}
+#root .mix-app .mm-tools-heading{margin-bottom:19px}
+#root .mix-app .mm-tools-heading h2{font:700 23px 'Space Grotesk',sans-serif;margin:0 0 5px;letter-spacing:-.5px}
+#root .mix-app .mm-tools-heading p{margin:0;color:#8499ab;font-size:13px}
+#root .mix-app .mix-overview-grid{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:16px;
+  margin:0;
+}
+#root .mix-app .mix-overview-card{
+  grid-column:span 2;position:relative;
+  display:flex;align-items:flex-start;flex-direction:column;gap:0;
+  min-height:172px;padding:20px;
+  border:1px solid #283748;border-radius:12px;
+  background:#131f2e;color:#f0f4fb;
+  text-decoration:none;box-shadow:0 6px 18px #00000011;
+  transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+#root .mix-app .mix-overview-card:nth-child(n+4){grid-column:span 3}
+#root .mix-app .mix-overview-card:hover{transform:translateY(-3px);border-color:#487082;background:#19283a;box-shadow:0 13px 30px #00000025}
+#root .mix-app .mix-overview-card .overview-tool-icon{
+  width:49px;height:49px;border:0;border-radius:11px;
+  display:grid;place-items:center;background:color-mix(in srgb,var(--mm-tone) 14%,transparent);
+  color:var(--mm-tone);
+}
+#root .mix-app .mix-overview-card .overview-tool-icon svg{width:27px;height:27px}
+#root .mix-app .mix-overview-card strong{font:700 17px 'Space Grotesk',sans-serif;margin:18px 0 6px;line-height:1.25}
+#root .mix-app .mix-overview-card p{margin:0;color:#9aabbc;font-size:12px;line-height:1.5;flex:0}
+#root .mix-app .mix-overview-card>.mm-card-arrow{position:absolute;top:22px;right:20px;transform:rotate(-45deg);color:var(--mm-tone)}
+#root .mix-app .mix-overview-card.mm-tone-mint{--mm-tone:#70e3d2}
+#root .mix-app .mix-overview-card.mm-tone-lavender{--mm-tone:#a8a4fa}
+#root .mix-app .mix-overview-card.mm-tone-blue{--mm-tone:#79baff}
+#root .mix-app .mix-overview-card.mm-tone-amber{--mm-tone:#f0b477}
+#root .mix-app .mix-overview-card.mm-tone-purple{--mm-tone:#d3a3f5}
+#root .mix-app .mm-overview-footer{display:flex;justify-content:space-between;gap:16px;margin-top:24px;color:#65798d;font-size:10px;letter-spacing:.4px}
+@media(max-width:1100px){
+  #root .mix-app .mm-sidebar{width:210px}
+  #root .mix-app .mix-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #root .mix-app .mix-overview-card,#root .mix-app .mix-overview-card:nth-child(n+4){grid-column:auto}
+  #root .mix-app .mm-welcome-wave{max-width:30%}
+}
+@media(max-width:800px){
+  #root .mix-app{display:flex}
+  #root .mix-app .mm-sidebar{
+    position:fixed;z-index:30;left:0;top:0;bottom:0;height:100dvh;width:min(280px,85vw);
+    transform:translateX(-110%);transition:transform .2s;box-shadow:20px 0 50px #0005;
+    padding:22px 14px;overflow-y:auto;
+  }
+  #root .mix-app .mm-sidebar.is-open{transform:translateX(0)}
+  #root .mix-app .mm-sidebar nav{grid-template-columns:1fr}
+  #root .mix-app .sidebar-bottom{display:block}
+  #root .mix-app .main{width:100%}
+  #root .mix-app .mm-menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:5px;background:transparent;color:#c8dce5;border:1px solid #283748;border-radius:8px}
+  #root .mix-app .mm-mobile-backdrop{display:block;position:fixed;inset:0;z-index:25;border:0;background:#000a;width:100%;height:100%}
+  #root .mix-app .mm-topbar{padding:0 20px}
+  #root .mix-app .content{padding:22px 18px 32px}
+}
+@media(max-width:600px){
+  #root .mix-app .mm-welcome{padding:27px 23px;min-height:220px}
+  #root .mix-app .mm-welcome-wave{position:absolute;right:0;bottom:0;opacity:.18;max-width:none;width:48%;height:100px}
+  #root .mix-app .mm-welcome h1{font-size:29px}
+  #root .mix-app .mix-overview-grid{grid-template-columns:1fr}
+  #root .mix-app .mm-tools-heading h2{font-size:21px}
+  #root .mix-app .mix-overview-card{min-height:145px}
+  #root .mix-app .mm-top-status{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #root .mix-app .mix-overview-card,
+  #root .mix-app .mm-welcome-cta,
+  #root .mix-app .mm-sidebar{transition:none}
+}
