@@ -603,25 +603,11 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
   #root .mix-app .mm-sidebar{transition:none}
 }
 
-/* Compact overview: reclaim horizontal space and keep tools side by side. */
+/* Preserve the original mockup proportions; reduce only horizontal spacing. */
 #root .mix-app .content-overview{padding-inline:16px}
-#root .mix-app .mix-overview-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-#root .mix-app .mix-overview-card{grid-column:span 2;min-width:0;padding:15px;min-height:155px}
-#root .mix-app .mix-overview-card:nth-child(n+4){grid-column:span 3}
-#root .mix-app .mix-overview-card>.mm-card-arrow{top:16px;right:14px}
+#root .mix-app .mix-overview-grid{gap:10px}
 @media(min-width:801px){
-  #root .mix-app .mm-sidebar{width:210px}
-}
-@media(max-width:950px) and (min-width:801px){
-  #root .mix-app .mm-sidebar{width:190px;padding-inline:10px}
-  #root .mix-app .brand strong{font-size:15px}
-  #root .mix-app .brand small{font-size:8px}
-  #root .mix-app .brand-icon{width:35px;height:35px}
-}
-@media(max-width:600px){
-  #root .mix-app .content-overview{padding-inline:10px}
-  #root .mix-app .mix-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #root .mix-app .mix-overview-card,#root .mix-app .mix-overview-card:nth-child(n+4){grid-column:auto;padding:12px;min-height:145px}
-  #root .mix-app .mix-overview-card:last-child{grid-column:1/-1}
-  #root .mix-app .mix-overview-card strong{font-size:15px}
+  #root .mix-app .mix-overview-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #root .mix-app .mix-overview-card{grid-column:span 2}
+  #root .mix-app .mix-overview-card:nth-child(n+4){grid-column:span 3}
 }
