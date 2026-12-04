@@ -615,3 +615,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;paddin
 /* Wider desktop navigation; preserve the responsive dashboard grid. */
 @media(min-width:1101px){#root .mix-app .mm-sidebar{width:280px}}
 @media(min-width:801px) and (max-width:1100px){#root .mix-app .mm-sidebar{width:240px}}
+
+/* Double studio tool glyphs and navigation icons without changing the grid. */
+#root .mix-app .mix-overview-card .overview-tool-icon{width:76px;height:76px;flex-shrink:0}
+#root .mix-app .mix-overview-card .overview-tool-icon svg{width:54px;height:54px}
+#root .mix-app .sidebar .nav svg{width:36px;height:36px}
